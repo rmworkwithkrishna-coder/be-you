@@ -8,6 +8,18 @@ No build step, no server, no dependencies. Open `index.html` and it runs.
 
 ---
 
+## The live site
+
+The app is deployed to GitHub Pages on every push to the default branch:
+
+**https://rmworkwithkrishna-coder.github.io/be-you/**
+
+`/standalone.html` on the same site is the whole app as one file.
+
+First-time setup, once per repository: **Settings → Pages → Build and deployment
+→ Source: GitHub Actions**. A workflow token is not permitted to create the Pages
+site, so that switch has to be flipped by hand; every deploy after it is automatic.
+
 ## Running it
 
 ```bash

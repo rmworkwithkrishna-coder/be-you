@@ -16,9 +16,9 @@ The app is deployed to GitHub Pages on every push to the default branch:
 
 `/standalone.html` on the same site is the whole app as one file.
 
-First-time setup, once per repository: **Settings → Pages → Build and deployment
-→ Source: GitHub Actions**. A workflow token is not permitted to create the Pages
-site, so that switch has to be flipped by hand; every deploy after it is automatic.
+Pages serves the `gh-pages` branch, which holds nothing but the built site.
+The workflow in `.github/workflows/pages.yml` rebuilds it and force-pushes it on
+every push to the default branch — never edit `gh-pages` by hand.
 
 ## Running it
 

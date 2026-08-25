@@ -1,5 +1,6 @@
-# Publishes the app to GitHub Pages on every push to the default branch.
-# Live at https://rmworkwithkrishna-coder.github.io/be-you/
+# Rebuilds the site and publishes it to the gh-pages branch, which is
+# what GitHub Pages serves. Live at:
+#   https://rmworkwithkrishna-coder.github.io/be-you/
 name: Deploy to GitHub Pages
 
 on:
@@ -8,17 +9,14 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
-# Let a running deploy finish rather than cancelling it mid-publish.
 concurrency:
-  group: pages
+  group: pages-deploy
   cancel-in-progress: false
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -37,23 +35,17 @@ jobs:
           cp -r assets _site/
           cp dist/be-you.html _site/standalone.html
           touch _site/.nojekyll
-          ls -R _site | head -30
 
-      # Needs Pages switched on once by hand: Settings -> Pages ->
-      # Build and deployment -> Source: GitHub Actions. The token this
-      # workflow gets is not allowed to create the site itself.
-      - uses: actions/configure-pages@v5
-
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      # gh-pages holds only the built site, so it is replaced each time
+      # rather than accumulating history nobody reads.
+      - name: Publish to gh-pages
+        working-directory: _site
+        run: |
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Deploy ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

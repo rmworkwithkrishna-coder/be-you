@@ -1,0 +1,59 @@
+# Publishes the app to GitHub Pages on every push to the default branch.
+# Live at https://rmworkwithkrishna-coder.github.io/be-you/
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [claude/life-management-app-j8tdff]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Let a running deploy finish rather than cancelling it mid-publish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Rebuild the single-file bundle
+        run: node tools/build-single.js
+
+      - name: Assemble the site
+        run: |
+          mkdir -p _site
+          cp index.html _site/
+          cp -r assets _site/
+          cp dist/be-you.html _site/standalone.html
+          touch _site/.nojekyll
+          ls -R _site | head -30
+
+      - uses: actions/configure-pages@v5
+        with:
+          # turns Pages on the first time this runs, so no manual setup
+          enablement: true
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

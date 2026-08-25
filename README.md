@@ -1,0 +1,144 @@
+# Be You — a life management app
+
+A single-page web app that turns **where you are now** and **where you want to be in five
+years** into a daily plan you can actually follow — plus goals, food, exercise and money,
+each with its own "what's wrong and how to fix it" panel.
+
+No build step, no server, no dependencies. Open `index.html` and it runs.
+
+---
+
+## Running it
+
+```bash
+# either just open the file
+open index.html            # macOS   (xdg-open on Linux, double-click on Windows)
+
+# or serve it, if you prefer a real URL
+python3 -m http.server 8000
+# → http://localhost:8000
+```
+
+Both work — the app is plain HTML, CSS and JavaScript.
+
+---
+
+## What it does
+
+### Sign up and the questions
+Creating an account walks through seven steps: name, age and gender; what you do
+(student / employed / freelancer / nothing); the hours that go with it (class times, job
+times, or a freelancer's daily hours); what you do in your free time; what you do to be
+happy; **where you see yourself in five years**; and finally height, weight, diet and
+activity level so calories can be worked out for your body.
+
+The five-year answer is the important one. It is scanned for eight tracks — fitness,
+career, studies, business, money, creative work, peace of mind, skills — and the three
+strongest ones become the backbone of your day. Say you want to be fit and a workout
+appears in the planner; say you want to be debt free and expense logging does.
+
+### Home
+A minimal bar showing what percentage of today is done, a quote with a refresh button,
+countdowns to your nearest goal deadlines, what you have eaten and burned today, and the
+three most urgent pieces of advice pulled from every other tab.
+
+### Planner
+Today's plan, generated around your fixed hours — nothing is ever scheduled on top of
+class or work, meals are anchored to real clock times, and everything else fills the gaps
+in priority order. Every task can be edited, deleted or ticked off, and **New task** asks
+for a priority (high / medium / low) and then a deadline. Tasks you add stay on the list
+until you tick them, however many days that takes. **Rebuild day** regenerates the
+automatic part and leaves your own tasks alone.
+
+### Goals
+Goals for the week, the month or the year, each with a live countdown that ticks down by
+the second and a progress slider. They also appear on the home page.
+
+### Food
+Pick breakfast, lunch, dinner or snack and get suggestions filtered by your diet and your
+body goal. They are built by combining a base, a side and a drink, so **Show me different
+options** keeps producing new ones — the list does not run dry. Below that, type what you
+actually ate the way you would say it out loud:
+
+> `2 roti, a bowl of dal, 200g rice, 1 glass milk, 2 boiled eggs`
+
+and it returns calories, protein, carbs and fat per item and as a total. It understands
+counts, grams, millilitres, bowls, cups, plates, glasses, spoons, halves and fractions.
+
+### Exercise
+Morning workouts matched to how active you said you are, plus everyday things —
+football, cricket, a walk after dinner, taking the stairs. Same free-text box:
+
+> `ran 30 min, 30 pushups, football 1 hour, cycling 5 km`
+
+gives calories burned, worked out from MET values scaled to your weight (rep-based moves
+are counted per rep, and distances are converted using a rough pace).
+
+### Finance
+Enter your monthly income, choose a split — 50/30/20, 60/30/10, 70/20/10, 40/30/30,
+80/10/10 or your own — and lock it. Locking freezes the income and the model so the split
+stops being a suggestion. Log expenses into three colour-coded buckets (green needs,
+amber wants, blue savings); a hand-drawn SVG chart shows every day of the month stacked by
+bucket, and each bucket shows how much is left or how far over you are.
+
+### Personal
+Your profile and body numbers, your five-year answer (rewrite it and the plan rebuilds),
+your free-time and happiness lists, a one-tap daily mood check-in with a two-week strip,
+and account controls: change password, download all your data as JSON, delete the account.
+
+### "What's wrong and how to fix it"
+Every tab ends with this panel. It is a set of rules over your own data — overdue tasks,
+a day that is only 20% done by mid-afternoon, protein below target, only two active days
+this week, wants over budget, three low mood days out of the last five — and each one
+names a specific fix rather than a generic tip.
+
+---
+
+## Layout
+
+One design, three shapes:
+
+| Width | Layout |
+|---|---|
+| under 900px | bottom tab bar, single column, dialogs slide up as sheets |
+| 640–900px | two-column cards, bottom tab bar |
+| 900px and up | left sidebar, up to three columns |
+
+Light and dark themes follow the system setting and can be toggled; the choice is
+remembered.
+
+---
+
+## Files
+
+```
+index.html                 markup for all three screens (auth, onboarding, app)
+assets/css/styles.css      design tokens, components, the responsive rules
+assets/js/data.js          quotes, food table, exercise METs, meal parts, plan templates
+assets/js/store.js         accounts, password hashing, per-user persistence
+assets/js/ui.js            DOM helpers, modal, toast, date and money formatting
+assets/js/engine.js        plan generation, parsers, calorie targets, budget, advice rules
+assets/js/auth.js          login, signup, the onboarding questionnaire
+assets/js/view-*.js        one file per tab
+assets/js/app.js           navigation and the once-a-day plan build
+```
+
+---
+
+## About the login
+
+Passwords are hashed with PBKDF2-HMAC-SHA256 and a random 16-byte salt — 150,000
+iterations through the Web Crypto API, or 20,000 through a bundled pure-JS implementation
+if `crypto.subtle` is unavailable. The plaintext password is never stored.
+
+That said, be clear about what this is: **everything lives in this browser's
+localStorage**. The lock keeps another person using the same device out of your data. It
+is not server-side security, there is no account recovery, and clearing site data erases
+everything — so use **Download my data** in Personal if it matters to you. Turning this
+into a real multi-device product means putting a backend behind the same `Store` API.
+
+## Accuracy
+
+Calorie figures are reference values, and the parsers estimate portion sizes when you do
+not give one. Treat the numbers as a consistent way to compare your days, not as
+measurements. Nothing here is medical or financial advice.

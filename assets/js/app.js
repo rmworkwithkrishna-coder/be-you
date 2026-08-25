@@ -76,7 +76,8 @@ const App = (function () {
     const toggle = () => {
       Store.theme.toggle();
       const t = Store.theme.get();
-      document.querySelector('meta[name="theme-color"]').setAttribute("content", t === "dark" ? "#151513" : "#faf9f7");
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", t === "dark" ? "#151513" : "#faf9f7");
     };
     $("#btn-theme").onclick = toggle;
     $("#btn-theme-m").onclick = toggle;
@@ -86,7 +87,7 @@ const App = (function () {
       if (!ok) return;
       if (timer) clearInterval(timer);
       Store.logout();
-      location.hash = "";
+      try { location.hash = ""; } catch (e) { /* embedded with no hash access */ }
       Auth.showAuth();
       Auth.switchTo("login");
     };

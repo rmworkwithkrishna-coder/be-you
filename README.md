@@ -21,6 +21,18 @@ python3 -m http.server 8000
 
 Both work — the app is plain HTML, CSS and JavaScript.
 
+### One file, if you want to move it around
+
+```bash
+node tools/build-single.js     # → dist/be-you.html
+```
+
+That inlines the stylesheet and every script into a single 195 KB page with no
+external references, so you can email it, drop it on any static host, or open it
+straight off a USB stick. `dist/be-you.html` is committed, so you can also just
+take that file as it is. Edit the sources under `assets/` and rebuild — never edit
+the built file.
+
 ---
 
 ## What it does
@@ -121,6 +133,7 @@ assets/js/engine.js        plan generation, parsers, calorie targets, budget, ad
 assets/js/auth.js          login, signup, the onboarding questionnaire
 assets/js/view-*.js        one file per tab
 assets/js/app.js           navigation and the once-a-day plan build
+tools/build-single.js      inlines everything into dist/be-you.html
 ```
 
 ---

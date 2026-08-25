@@ -17,6 +17,7 @@ const Store = (function () {
   };
   const read = (k, fb) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { console.warn("save failed", e); return false; } };
+  const drop = (k) => { try { localStorage.removeItem(k); } catch (e) { /* storage blocked */ } };
 
   /* ============================================================
      Pure-JS SHA-256 → HMAC → PBKDF2.
@@ -221,7 +222,7 @@ const Store = (function () {
 
     logout() {
       current = null;
-      localStorage.removeItem(K_SESSION);
+      drop(K_SESSION);
     },
 
     async changePassword(oldPass, newPass) {
@@ -262,8 +263,8 @@ const Store = (function () {
       const accounts = read(K_ACCOUNTS, {});
       delete accounts[key];
       write(K_ACCOUNTS, accounts);
-      localStorage.removeItem(K_USER(key));
-      localStorage.removeItem(K_SESSION);
+      drop(K_USER(key));
+      drop(K_SESSION);
       current = null;
     },
 
@@ -273,7 +274,15 @@ const Store = (function () {
 
     /* ----- theme ----- */
     theme: {
-      get: () => read(K_THEME, null) || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
+      /* an explicit choice wins; otherwise take whatever the host has
+         already stamped on <html>, and fall back to the OS setting */
+      get() {
+        const saved = read(K_THEME, null);
+        if (saved) return saved;
+        const stamped = document.documentElement.getAttribute("data-theme");
+        if (stamped === "dark" || stamped === "light") return stamped;
+        return (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+      },
       set(v) { write(K_THEME, v); document.documentElement.setAttribute("data-theme", v); },
       toggle() { const next = api.theme.get() === "dark" ? "light" : "dark"; api.theme.set(next); return next; }
     }

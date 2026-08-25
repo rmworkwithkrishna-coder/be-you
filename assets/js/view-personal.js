@@ -188,11 +188,38 @@ const ViewPersonal = (function () {
       } catch (e) { UI.toast(e.message); }
     };
 
-    $("#btn-export").onclick = () => {
-      const blob = new Blob([Store.exportJSON()], { type: "application/json" });
+    $("#btn-export").onclick = async () => {
+      const json = Store.exportJSON();
+      const filename = `be-you-${Store.get().username}-${Store.todayISO()}.json`;
+
+      /* Three ways this page can be running, and each saves differently.
+         Embedded in a viewer, the host mediates the save; opened normally,
+         an ordinary download works; embedded without that permission,
+         hand the text over to copy instead. */
+      const embedded = !!(window.claude && typeof window.claude.use === "function");
+      if (embedded) {
+        let downloads = null;
+        try { downloads = await window.claude.use("downloads"); } catch (e) { downloads = null; }
+        if (downloads) {
+          try {
+            await downloads.save({ filename, data: json });
+            UI.toast("Saved");
+          } catch (err) {
+            UI.toast(err && err.code === "declined" ? "Save cancelled" : "Could not save the file");
+          }
+          return;
+        }
+        await UI.modal("Your data", [
+          { key: "json", label: "Select all of this and copy it somewhere safe", type: "textarea", value: json }
+        ], { okText: "Done", cancelText: "Close",
+             intro: "Downloads are not available here, so here is the file's contents." });
+        return;
+      }
+
+      const blob = new Blob([json], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `be-you-${Store.get().username}-${Store.todayISO()}.json`;
+      a.download = filename;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     };

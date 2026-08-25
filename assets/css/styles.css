@@ -14,6 +14,7 @@
   --text-3:#9a968e;
   --accent:#2f6f5e;
   --accent-soft:#e4efe9;
+  --on-accent:#ffffff;      /* ink that sits on any saturated fill */
   --need:#3f7d6a;
   --want:#c08a4a;
   --save:#4a6fa5;
@@ -32,7 +33,35 @@
   --pad:clamp(16px, 4vw, 32px);
 }
 
-[data-theme="dark"]{
+/* Dark palette, defined for all three viewer states: an OS preference with no
+   explicit choice, and an explicit choice in either direction. */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#151513;
+    --surface:#1e1e1c;
+    --surface-2:#262624;
+    --line:#333331;
+    --line-soft:#2b2b29;
+    --text:#f0eee9;
+    --text-2:#a8a49c;
+    --text-3:#78746d;
+    --accent:#6fb69c;
+    --accent-soft:#20302b;
+    --on-accent:#10201b;
+    --need:#6fb69c;
+    --want:#d4a768;
+    --save:#7fa3d4;
+    --danger:#e07a6c;
+    --warn:#d4a768;
+    --ok:#6fb69c;
+    --high:#e07a6c;
+    --med:#d4a768;
+    --low:#8fb8a5;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.6);
+}
+}
+
+:root[data-theme="dark"]{
   --bg:#151513;
   --surface:#1e1e1c;
   --surface-2:#262624;
@@ -43,6 +72,7 @@
   --text-3:#78746d;
   --accent:#6fb69c;
   --accent-soft:#20302b;
+  --on-accent:#10201b;
   --need:#6fb69c;
   --want:#d4a768;
   --save:#7fa3d4;
@@ -87,8 +117,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 }
 .btn:hover{background:var(--surface-2);border-color:var(--text-3)}
 .btn:active{transform:translateY(1px)}
-.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
-[data-theme="dark"] .btn-primary{color:#10201b}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .btn-primary:hover{filter:brightness(1.08);background:var(--accent);border-color:var(--accent)}
 .btn-ghost{background:transparent;border-color:transparent;color:var(--text-2)}
 .btn-ghost:hover{background:var(--surface-2);color:var(--text)}
@@ -96,7 +125,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn-block{width:100%}
 .btn-icon{padding:8px 10px}
 .btn-danger{color:var(--danger);border-color:var(--line)}
-.btn-danger:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
+.btn-danger:hover{background:var(--danger);color:var(--on-accent);border-color:var(--danger)}
 .theme-dot{
   width:13px;height:13px;border-radius:50%;border:1.5px solid currentColor;flex:0 0 13px;
   background:linear-gradient(to right,currentColor 0 50%,transparent 50% 100%);
@@ -126,8 +155,7 @@ textarea{resize:vertical;min-height:80px;font-family:inherit}
   padding:8px 14px;cursor:pointer;font-size:.85rem;transition:.15s;
 }
 .choice:hover{border-color:var(--text-3)}
-.choice.is-on{background:var(--accent);border-color:var(--accent);color:#fff}
-[data-theme="dark"] .choice.is-on{color:#10201b}
+.choice.is-on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 
 /* ---------- auth ---------- */
 .auth-screen,.onboard-screen{
@@ -237,8 +265,7 @@ textarea{resize:vertical;min-height:80px;font-family:inherit}
   font-size:.7rem;transition:.15s;padding:0;
 }
 .tick:hover{border-color:var(--accent)}
-.tick.is-done{background:var(--accent);border-color:var(--accent);color:#fff}
-[data-theme="dark"] .tick.is-done{color:#10201b}
+.tick.is-done{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .task-main{flex:1;min-width:0}
 .task-title{font-size:.92rem;word-break:break-word}
 .task.is-done .task-title{text-decoration:line-through;color:var(--text-3)}
@@ -294,7 +321,7 @@ textarea{resize:vertical;min-height:80px;font-family:inherit}
 
 /* ---------- finance ---------- */
 .split-bar{display:flex;height:34px;border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--line)}
-.split-seg{display:grid;place-items:center;font-size:.72rem;color:#fff;font-weight:600;min-width:0;overflow:hidden}
+.split-seg{display:grid;place-items:center;font-size:.72rem;color:var(--on-accent);font-weight:600;min-width:0;overflow:hidden}
 .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px}
 .legend-item{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--text-2)}
 .chart-wrap{width:100%;overflow-x:auto}

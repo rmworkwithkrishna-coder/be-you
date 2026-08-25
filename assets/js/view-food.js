@@ -7,6 +7,7 @@ const ViewFood = (function () {
 
   let meal = pickMealForNow();
   let preview = null;
+  let scanned = null;      // the product the barcode box is showing
 
   function pickMealForNow() {
     const h = new Date().getHours();
@@ -66,6 +67,20 @@ const ViewFood = (function () {
 
       <div class="card">
         <div class="card-head">
+          <div><h3>Scan a pack</h3>
+            <p class="card-sub">Point the camera at a barcode, or type the number under it</p></div>
+        </div>
+        <input type="text" id="bc-input" inputmode="numeric" placeholder="8901396602088" style="margin-bottom:10px">
+        <div class="row">
+          ${Barcode.canScan() ? `<button class="btn btn-primary" id="btn-scan" style="flex:1 1 auto">📷 Scan</button>` : ""}
+          <button class="btn" id="btn-bc-lookup" style="flex:1 1 auto">Look up</button>
+        </div>
+        ${Barcode.canScan() ? "" : `<p class="log-sub" style="margin-top:8px">This browser cannot use the camera for barcodes — typing the number works the same.</p>`}
+        <div id="bc-result"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
           <div><h3>Count what you actually ate</h3>
             <p class="card-sub">Type it the way you would say it — "2 roti, 1 bowl dal, 200g rice, 1 banana"</p></div>
         </div>
@@ -101,6 +116,40 @@ const ViewFood = (function () {
       </div>
     </div>`;
   }
+
+  /* what a looked-up pack looks like, with the amount eaten */
+  function productHTML(pr, note) {
+    const per = (v) => v == null ? "—" : UI.num(v, 1);
+    const amount = pr.servingG || 100;
+    return `
+      <div class="divider"></div>
+      <div class="log-line" style="border-bottom:0">
+        <div style="min-width:0">
+          <div class="sugg-name">${esc(pr.name)}</div>
+          <div class="log-sub">${[esc(pr.brand), esc(pr.quantity)].filter(Boolean).join(" · ")}</div>
+        </div>
+        <span class="kcal">${per(pr.kcal100)} kcal<span class="log-sub"> /100g</span></span>
+      </div>
+      <p class="log-sub" style="margin-top:2px">Per 100 g — P ${per(pr.p100)}g · C ${per(pr.c100)}g · F ${per(pr.f100)}g</p>
+      ${note ? `<p class="log-sub" style="margin-top:6px">${esc(note)}</p>` : ""}
+      <div class="row" style="margin-top:14px;align-items:flex-end">
+        <label class="field" style="margin-bottom:0;flex:0 1 150px">
+          <span>How much did you eat?</span>
+          <input type="number" id="bc-grams" min="1" max="5000" step="1" value="${amount}">
+        </label>
+        <span class="log-sub" style="flex:0 0 auto;padding-bottom:12px">grams${
+          pr.servingLabel ? ` · one serving is ${esc(pr.servingLabel)}` : ""}</span>
+        <button class="btn btn-primary" id="btn-bc-log" style="flex:0 0 auto;margin-bottom:0">Log it</button>
+      </div>
+      <p class="card-sub" style="margin-top:10px" id="bc-total"></p>`;
+  }
+
+  const forGrams = (pr, grams) => ({
+    kcal: Math.round((pr.kcal100 || 0) * grams / 100),
+    p: Math.round((pr.p100 || 0) * grams / 10) / 10,
+    c: Math.round((pr.c100 || 0) * grams / 10) / 10,
+    f: Math.round((pr.f100 || 0) * grams / 10) / 10
+  });
 
   function resultHTML(res) {
     if (!res.items.length && !res.unknown.length) return "";
@@ -140,6 +189,65 @@ const ViewFood = (function () {
       UI.toast("Logged");
       App.refresh();
     });
+
+    /* ---------- barcode ---------- */
+    const bcResult = $("#bc-result");
+
+    function paintProduct(pr, note) {
+      scanned = pr;
+      bcResult.innerHTML = productHTML(pr, note);
+      const grams = $("#bc-grams");
+      const total = $("#bc-total");
+      const retotal = () => {
+        const t = forGrams(pr, Math.max(0, Number(grams.value) || 0));
+        total.textContent = `That is ${UI.num(t.kcal)} kcal · P ${t.p}g · C ${t.c}g · F ${t.f}g`;
+      };
+      grams.oninput = retotal;
+      retotal();
+      $("#btn-bc-log").onclick = () => {
+        const g = Math.max(1, Number(grams.value) || 0);
+        const t = forGrams(pr, g);
+        Store.update(u => {
+          u.food.logs.push({
+            id: Store.uid(), date: Store.todayISO(), meal,
+            title: `${pr.name} (${g}g)`, text: pr.code,
+            kcal: t.kcal, p: t.p, c: t.c, f: t.f, junk: 0,
+            barcode: pr.code, at: new Date().toISOString()
+          });
+        });
+        scanned = null;
+        UI.toast("Logged");
+        App.refresh();
+      };
+    }
+
+    async function runLookup(code) {
+      bcResult.innerHTML = `<p class="card-sub" style="margin-top:14px">Looking it up…</p>`;
+      const res = await Barcode.lookup(code);
+      if (res.ok) {
+        paintProduct(res.product, res.cached ? "From a pack you scanned before." : "");
+      } else if (res.product) {
+        bcResult.innerHTML = `<div class="divider"></div><p class="card-sub">${esc(res.error)}</p>`;
+      } else {
+        bcResult.innerHTML = `<div class="divider"></div><p class="card-sub">${esc(res.error)}</p>`;
+      }
+    }
+
+    const bcInput = $("#bc-input");
+    $("#btn-bc-lookup").onclick = () => {
+      const code = bcInput.value.trim();
+      if (!code) { UI.toast("Type the number under the barcode"); return; }
+      runLookup(code);
+    };
+    bcInput.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); $("#btn-bc-lookup").click(); } };
+
+    const scanBtn = $("#btn-scan");
+    if (scanBtn) scanBtn.onclick = async () => {
+      const code = await Barcode.scan();
+      if (!code) return;
+      bcInput.value = code;
+      runLookup(code);
+    };
 
     $("#btn-analyse-food").onclick = () => {
       const text = $("#food-input").value.trim();

@@ -89,6 +89,22 @@ actually ate the way you would say it out loud:
 and it returns calories, protein, carbs and fat per item and as a total. It understands
 counts, grams, millilitres, bowls, cups, plates, glasses, spoons, halves and fractions.
 
+#### Scanning a pack
+
+The Food tab also reads barcodes. Tap **Scan** to open the camera and point it at
+the barcode, or type the digits underneath it. The product's name and its calories
+and macros per 100 g come back from [Open Food Facts](https://world.openfoodfacts.org),
+you say how many grams you ate, and it goes into the day's log.
+
+Two things worth knowing. This is **the only part of the app that uses the network** —
+everything else runs entirely offline. And every pack you look up is cached in the
+browser, so scanning it again works with no connection at all. Barcode check digits
+are verified before any request, so a mistyped number is caught locally.
+
+Camera scanning uses the browser's built-in `BarcodeDetector`, which needs Chrome or
+Edge on Android or desktop. Where it is missing — Firefox, and Safari on iPhone — the
+Scan button is hidden and typing the number does the same job.
+
 ### Exercise
 Morning workouts matched to how active you said you are, plus everyday things —
 football, cricket, a walk after dinner, taking the stairs. Same free-text box:
@@ -142,6 +158,7 @@ assets/js/data.js          quotes, food table, exercise METs, meal parts, plan t
 assets/js/store.js         accounts, password hashing, per-user persistence
 assets/js/ui.js            DOM helpers, modal, toast, date and money formatting
 assets/js/engine.js        plan generation, parsers, calorie targets, budget, advice rules
+assets/js/barcode.js       barcode validation, product lookup, camera scanning
 assets/js/auth.js          login, signup, the onboarding questionnaire
 assets/js/view-*.js        one file per tab
 assets/js/app.js           navigation and the once-a-day plan build

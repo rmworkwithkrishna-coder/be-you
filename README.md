@@ -39,8 +39,9 @@ Both work — the app is plain HTML, CSS and JavaScript.
 node tools/build-single.js     # → dist/be-you.html
 ```
 
-That inlines the stylesheet and every script into a single 195 KB page with no
-external references, so you can email it, drop it on any static host, or open it
+That inlines the stylesheet and every script into a single page. The only thing
+it still fetches is the web font, which falls back to your system font if there is
+no connection — so you can email it, drop it on any static host, or open it
 straight off a USB stick. `dist/be-you.html` is committed, so you can also just
 take that file as it is. Edit the sources under `assets/` and rebuild — never edit
 the built file.
@@ -67,6 +68,12 @@ countdowns to your nearest goal deadlines, what you have eaten and burned today,
 three most urgent pieces of advice pulled from every other tab.
 
 ### Planner
+A month calendar sits at the top. Each day shows a small ring — how much of that
+day you finished — and an amber dot when a goal falls due. Tap any day to see it:
+past days show what was actually planned and ticked, today is the working view,
+and a future day builds its own plan the moment you open it. Days are kept for
+120 days so the calendar has a real history behind it.
+
 Today's plan, generated around your fixed hours — nothing is ever scheduled on top of
 class or work, meals are anchored to real clock times, and everything else fills the gaps
 in priority order. Every task can be edited, deleted or ticked off, and **New task** asks
@@ -159,6 +166,9 @@ assets/js/store.js         accounts, password hashing, per-user persistence
 assets/js/ui.js            DOM helpers, modal, toast, date and money formatting
 assets/js/engine.js        plan generation, parsers, calorie targets, budget, advice rules
 assets/js/barcode.js       barcode validation, product lookup, camera scanning
+assets/js/vault.js         durable storage: localStorage mirrored into IndexedDB
+assets/js/google-auth.js   Google Identity Services sign-in
+assets/js/config.js        the one file you edit — your Google client ID
 assets/js/auth.js          login, signup, the onboarding questionnaire
 assets/js/view-*.js        one file per tab
 assets/js/app.js           navigation and the once-a-day plan build
@@ -166,6 +176,42 @@ tools/build-single.js      inlines everything into dist/be-you.html
 ```
 
 ---
+
+## Signing in
+
+Two ways in, and both keep you signed in afterwards — you should never have to
+make an account twice on the same browser.
+
+**Username and password.** Passwords are hashed with PBKDF2-HMAC-SHA256 and a
+random 16-byte salt — 150,000 iterations through the Web Crypto API, or 20,000
+through a bundled pure-JS implementation if `crypto.subtle` is unavailable. The
+plaintext password is never stored.
+
+**Continue with Google.** Off until you add a client ID. Open
+`assets/js/config.js`, follow the four steps in the comment, and paste the ID in.
+The button then appears above the password form, and returning visitors are
+recognised without a click. Signing in with Google replaces the password, not the
+storage — the data still lives in this browser.
+
+## Why your account used to disappear
+
+The first version wrote to `localStorage` and ignored failures. In a private
+window — or anywhere the browser blocks site data — the write silently failed and
+the app carried on as though the account existed, so the next visit started from
+nothing. Safari also clears `localStorage` after about a week of not visiting.
+
+Three things now prevent that:
+
+- **Everything is mirrored into IndexedDB.** Either store can rebuild the other,
+  so clearing one does not lose the account.
+- **The browser is asked to keep the data** via `navigator.storage.persist()`,
+  which exempts it from routine eviction where the browser supports it.
+- **A save that genuinely fails is reported.** Sign-up refuses rather than
+  pretending, and a red banner explains what to change.
+
+Storage still lives in one browser, so your phone and your laptop hold separate
+accounts. Cross-device sync needs a server; **Download my data** in Personal is
+the manual version.
 
 ## About the login
 

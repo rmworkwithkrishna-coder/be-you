@@ -16,7 +16,7 @@ const ViewGoals = (function () {
       <div class="card">
         <div class="card-head">
           <div><h3>Your goals</h3><p class="card-sub">${open.length} running · ${done.length} finished</p></div>
-          <button class="btn btn-primary btn-sm" id="btn-add-goal">+ New goal</button>
+          <button class="btn btn-primary btn-sm" id="btn-add-goal">${UI.icon("plus", 15)} New goal</button>
         </div>
         ${open.length ? "" : `<p class="empty">No goals yet.<br>Add one for the week, one for the month and one for the year.</p>`}
         ${groups.map(([scope, label]) => {
@@ -33,10 +33,10 @@ const ViewGoals = (function () {
         <div class="card-head"><div><h3>Finished</h3><p class="card-sub">Proof it works</p></div></div>
         ${done.slice().reverse().slice(0, 10).map(g => `
           <div class="task is-done">
-            <button class="tick is-done" data-undo="${g.id}" title="Reopen">✓</button>
+            <button class="tick is-done" data-undo="${g.id}" title="Reopen">${UI.icon("check", 13)}</button>
             <div class="task-main"><div class="task-title">${esc(g.title)}</div>
             <div class="task-meta"><span class="tag">${esc(g.scope)}</span><span class="tag">done ${UI.prettyDate(g.doneAt || g.due)}</span></div></div>
-            <div class="task-actions"><button class="icon-btn del" data-del="${g.id}">✕</button></div>
+            <div class="task-actions"><button class="icon-btn del" data-del="${g.id}" title="Delete">${UI.icon("trash", 16)}</button></div>
           </div>`).join("")}
       </div>` : ""}
 
@@ -67,9 +67,9 @@ const ViewGoals = (function () {
       <div style="display:flex;align-items:center;gap:12px;margin-top:10px">
         <input type="range" min="0" max="100" step="5" value="${pct}" data-prog="${g.id}" style="flex:1;accent-color:var(--accent)">
         <span class="kcal mono" style="width:42px;text-align:right">${pct}%</span>
-        <button class="icon-btn" data-edit="${g.id}" title="Edit">✎</button>
-        <button class="icon-btn" data-done="${g.id}" title="Mark done">✓</button>
-        <button class="icon-btn del" data-del="${g.id}" title="Delete">✕</button>
+        <button class="icon-btn" data-edit="${g.id}" title="Edit">${UI.icon("pencil", 16)}</button>
+        <button class="icon-btn" data-done="${g.id}" title="Mark done">${UI.icon("check", 16)}</button>
+        <button class="icon-btn del" data-del="${g.id}" title="Delete">${UI.icon("trash", 16)}</button>
       </div>
     </div>`;
   }

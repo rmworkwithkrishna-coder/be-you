@@ -85,8 +85,8 @@ const ViewPersonal = (function () {
         <div class="card-head"><div><h3>Account</h3><p class="card-sub">Signed in as ${esc(user.username)}</p></div></div>
         <div class="row">
           <button class="btn btn-sm" id="btn-chpass" style="flex:0 0 auto">Change password</button>
-          <button class="btn btn-sm" id="btn-export" style="flex:0 0 auto">Download my data</button>
-          <button class="btn btn-sm btn-danger" id="btn-wipe" style="flex:0 0 auto">Delete account</button>
+          <button class="btn btn-sm" id="btn-export" style="flex:0 0 auto">${UI.icon("download", 15)} Download my data</button>
+          <button class="btn btn-sm btn-danger" id="btn-wipe" style="flex:0 0 auto">${UI.icon("trash", 15)} Delete account</button>
         </div>
         <p class="card-sub" style="margin-top:14px">Your data is stored in this browser only. Clearing site data removes it, so download a copy if it matters to you.</p>
       </div>

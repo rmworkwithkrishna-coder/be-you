@@ -1,42 +1,57 @@
 /* ============================================================
-   PLANNER — the generated day plus anything you add yourself
-   Every task is editable, tickable and deletable.
+   PLANNER — a month calendar, and the plan for whichever day is
+   selected. Every task is editable, tickable and deletable.
    ============================================================ */
 const ViewPlanner = (function () {
   const { $, $$, esc } = UI;
 
+  let selected = null;              // ISO date being viewed
+  let cursor = null;                // {y, m} month the calendar is showing
+
+  function today() { return Store.todayISO(); }
+  function ensureState() {
+    if (!selected) selected = today();
+    if (!cursor) { const d = new Date(selected + "T00:00:00"); cursor = { y: d.getFullYear(), m: d.getMonth() }; }
+  }
+
   function render(user) {
-    const p = Engine.progress(user);
-    const list = Engine.tasksForToday(user);
+    ensureState();
+    const p = Engine.progress(user, selected);
+    const list = Engine.tasksForDate(user, selected);
     const open = list.filter(t => !t.done).sort(byTime);
     const done = list.filter(t => t.done).sort(byTime);
-    const tracks = (user.profile.tracks || []).map(Engine.trackById).filter(Boolean);
     const busy = Engine.busyBlock(user.profile);
+    const isToday = selected === today();
+    const isPast = selected < today();
 
     return `
     <div class="stack">
+      ${calendarCard(user)}
+
       <div class="card">
         <div class="card-head">
           <div>
-            <h3>${UI.longToday()}</h3>
-            <p class="card-sub">${p.done}/${p.total} done${tracks.length ? " · built around " + tracks.map(t => esc(t.label.toLowerCase())).join(", ") : ""}</p>
+            <h3>${isToday ? "Today" : UI.weekdayLong(selected)}</h3>
+            <p class="card-sub">${UI.prettyDate(selected)} · ${p.done}/${p.total} done</p>
           </div>
           <div class="row" style="flex:0 0 auto">
-            <button class="btn btn-primary btn-sm" id="btn-add-task">+ New task</button>
-            <button class="btn btn-sm" id="btn-regen" title="Rebuild the generated part of today">↻ Rebuild day</button>
+            <button class="btn btn-primary btn-sm" id="btn-add-task">${UI.icon("plus")} New task</button>
+            ${isPast ? "" : `<button class="btn btn-sm" id="btn-regen" title="Rebuild the generated part of this day">${UI.icon("refresh")} Rebuild</button>`}
           </div>
         </div>
         <div class="bigbar"><span style="width:${p.pct}%"></span></div>
-        ${busy ? `<p class="card-sub" style="margin-top:10px">Blocked out: ${esc(busy.title)}, ${UI.timeLabel(Engine.toHHMM(busy.start))} – ${UI.timeLabel(Engine.toHHMM(busy.end))}</p>` : ""}
+        ${busy && !isPast ? `<p class="card-sub" style="margin-top:10px">${UI.icon("lock")} ${esc(busy.title)}, ${UI.timeLabel(Engine.toHHMM(busy.start))} – ${UI.timeLabel(Engine.toHHMM(busy.end))}</p>` : ""}
       </div>
 
       <div class="card">
-        <div class="card-head"><div><h3>To do</h3><p class="card-sub">Tap the circle to tick a task off</p></div></div>
-        ${open.length ? open.map(row).join("") : `<p class="empty">Nothing left for today.<br>Add a task or enjoy the gap.</p>`}
+        <div class="card-head"><div><h3>${isPast ? "What was planned" : "To do"}</h3>
+          <p class="card-sub">${isPast ? "A day that has already gone" : "Tap the circle to tick a task off"}</p></div></div>
+        ${open.length ? open.map(row).join("")
+          : `<p class="empty">${isPast ? "Nothing was left open on this day." : "Nothing left here.<br>Add a task, or enjoy the gap."}</p>`}
       </div>
 
       ${done.length ? `<div class="card">
-        <div class="card-head"><div><h3>Done today</h3><p class="card-sub">${done.length} finished</p></div></div>
+        <div class="card-head"><div><h3>Done</h3><p class="card-sub">${done.length} finished</p></div></div>
         ${done.map(row).join("")}
       </div>` : ""}
 
@@ -48,13 +63,48 @@ const ViewPlanner = (function () {
     </div>`;
   }
 
+  /* ---------- the calendar ---------- */
+  function calendarCard(user) {
+    const cells = Engine.calendarMonth(user, cursor.y, cursor.m);
+    const label = `${UI.MONTHS_LONG[cursor.m]} ${cursor.y}`;
+    return `
+    <div class="card">
+      <div class="card-head" style="margin-bottom:10px">
+        <div><h3>${esc(label)}</h3></div>
+        <div class="cal-nav">
+          <button class="icon-btn" id="cal-prev" aria-label="Previous month">${UI.icon("chevronLeft")}</button>
+          <button class="btn btn-sm" id="cal-today">Today</button>
+          <button class="icon-btn" id="cal-next" aria-label="Next month">${UI.icon("chevronRight")}</button>
+        </div>
+      </div>
+      <div class="cal-grid cal-head">
+        ${["S","M","T","W","T","F","S"].map(d => `<div class="cal-dow">${d}</div>`).join("")}
+      </div>
+      <div class="cal-grid" id="cal-grid">
+        ${cells.map(c => c ? cellHTML(c) : `<div class="cal-cell is-blank"></div>`).join("")}
+      </div>
+    </div>`;
+  }
+
+  function cellHTML(c) {
+    const state = c.total === 0 ? "" : c.pct === 100 ? "is-full" : c.done > 0 ? "is-part" : "is-open";
+    return `<button class="cal-cell ${state} ${c.today ? "is-today" : ""} ${c.iso === selected ? "is-sel" : ""} ${c.past ? "is-past" : ""}"
+              data-day="${c.iso}" aria-label="${c.iso}, ${c.done} of ${c.total} done">
+      <span class="cal-num">${c.day}</span>
+      <span class="cal-marks">
+        ${c.total ? `<span class="cal-ring" style="--pct:${c.pct}"></span>` : `<span class="cal-dot-empty"></span>`}
+        ${c.goals ? `<span class="cal-goal" title="${c.goals} goal deadline"></span>` : ""}
+      </span>
+    </button>`;
+  }
+
   const byTime = (a, b) => String(a.time || "99:99").localeCompare(String(b.time || "99:99"));
 
   function row(t) {
     const days = t.deadline ? UI.daysBetween(t.deadline) : null;
     const late = days !== null && days < 0 && !t.done;
     return `<div class="task ${t.done ? "is-done" : ""}">
-      <button class="tick ${t.done ? "is-done" : ""}" data-tick="${t.id}" aria-label="Toggle done">✓</button>
+      <button class="tick ${t.done ? "is-done" : ""}" data-tick="${t.id}" aria-label="Toggle done">${UI.icon("check")}</button>
       <div class="task-main">
         <div class="task-title">${esc(t.title)}</div>
         <div class="task-meta">
@@ -62,12 +112,12 @@ const ViewPlanner = (function () {
           ${UI.priTag(t.priority)}
           ${t.deadline && !(t.auto && days === 0)
             ? `<span class="tag ${late ? "tag-late" : ""}">${late ? `${Math.abs(days)}d overdue` : days === 0 ? "due today" : `${days}d left`}</span>` : ""}
-          ${t.auto ? `<span class="tag tag-auto">auto</span>` : ""}
+          ${t.auto ? "" : `<span class="tag tag-mine">yours</span>`}
         </div>
       </div>
       <div class="task-actions">
-        <button class="icon-btn" data-edit="${t.id}" title="Edit">✎</button>
-        <button class="icon-btn del" data-del="${t.id}" title="Delete">✕</button>
+        <button class="icon-btn" data-edit="${t.id}" title="Edit">${UI.icon("pencil")}</button>
+        <button class="icon-btn del" data-del="${t.id}" title="Delete">${UI.icon("close")}</button>
       </div>
     </div>`;
   }
@@ -79,7 +129,7 @@ const ViewPlanner = (function () {
       { key: "title", label: "What do you have to do?", value: existing ? existing.title : "", required: true, placeholder: "e.g. Finish the assignment" },
       { key: "priority", label: "Priority", type: "chips", value: existing ? existing.priority : "medium",
         options: [{ value: "high", label: "High" }, { value: "medium", label: "Medium" }, { value: "low", label: "Low" }] },
-      { key: "deadline", label: "Deadline", type: "date", value: existing ? existing.deadline : Store.todayISO(), required: true,
+      { key: "deadline", label: "Deadline", type: "date", value: existing ? existing.deadline : selected, required: true,
         help: "It stays on your list until you tick it done." },
       { key: "time", label: "Time of day (optional)", type: "time", value: existing ? existing.time : "" }
     ], { okText: isNew ? "Add task" : "Save changes" });
@@ -89,7 +139,7 @@ const ViewPlanner = (function () {
       if (isNew) {
         u.tasks.push({
           id: Store.uid(), title: vals.title, priority: vals.priority || "medium",
-          deadline: vals.deadline, date: Store.todayISO(), time: vals.time || "", endTime: "",
+          deadline: vals.deadline, date: vals.deadline, time: vals.time || "", endTime: "",
           minutes: 30, tag: "personal", auto: false, done: false, doneAt: null,
           createdAt: new Date().toISOString()
         });
@@ -103,14 +153,31 @@ const ViewPlanner = (function () {
   }
 
   function mount(user) {
+    /* calendar */
+    $("#cal-prev").onclick = () => { cursor.m--; if (cursor.m < 0) { cursor.m = 11; cursor.y--; } App.refresh(); };
+    $("#cal-next").onclick = () => { cursor.m++; if (cursor.m > 11) { cursor.m = 0; cursor.y++; } App.refresh(); };
+    $("#cal-today").onclick = () => {
+      selected = today();
+      const d = new Date();
+      cursor = { y: d.getFullYear(), m: d.getMonth() };
+      App.refresh();
+    };
+    $$("[data-day]").forEach(b => b.onclick = () => {
+      selected = b.dataset.day;
+      /* a future day the user has never opened gets built on the spot */
+      if (selected > today()) Store.update(u => { Engine.ensurePlanFor(u, selected); });
+      App.refresh();
+    });
+
     $("#btn-add-task").onclick = () => taskDialog(null);
 
-    $("#btn-regen").onclick = async () => {
-      const ok = await UI.confirm("Rebuild today's plan?",
-        "The generated tasks for today will be replaced with a fresh set from your profile and your 5-year answer. Tasks you added yourself are kept.",
+    const regen = $("#btn-regen");
+    if (regen) regen.onclick = async () => {
+      const ok = await UI.confirm("Rebuild this day?",
+        "The generated tasks for this day will be replaced with a fresh set from your profile and your 5-year answer. Tasks you added yourself are kept.",
         "Rebuild");
       if (!ok) return;
-      Store.update(u => Engine.regeneratePlan(u));
+      Store.update(u => Engine.regeneratePlan(u, selected));
       UI.toast("Day rebuilt");
       App.refresh();
     };
@@ -141,5 +208,5 @@ const ViewPlanner = (function () {
     });
   }
 
-  return { render, mount };
+  return { render, mount, goToToday: () => { selected = today(); cursor = null; } };
 })();

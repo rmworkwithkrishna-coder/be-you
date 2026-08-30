@@ -5,95 +5,126 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Be You — a minimal life management app: daily planner, goals, food, exercise, finance.">
-<meta name="theme-color" content="#faf9f7">
+<meta name="theme-color" content="#f6f6f3">
 <title>Be You — Life Management</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>◍</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500&display=swap">
 <style>
 /* ============================================================
-   Be You — minimal life management
-   Layout: phone (bottom tabs) → tablet (wide cards) → laptop (sidebar)
+   Be You — life management
+   Type:   Plus Jakarta Sans (UI) + Fraunces (quotes)
+   Colour: warm off-white ground, deep green accent, neutrals
+           carrying a slight green bias so they read as chosen
+   Layout: phone (bottom tabs) → tablet → laptop (sidebar)
    ============================================================ */
 
 :root{
-  --bg:#faf9f7;
+  /* ground and surfaces */
+  --bg:#f6f6f3;
   --surface:#ffffff;
-  --surface-2:#f4f2ef;
-  --line:#e6e2dc;
-  --line-soft:#efece7;
-  --text:#1c1b19;
-  --text-2:#6b6862;
-  --text-3:#9a968e;
-  --accent:#2f6f5e;
-  --accent-soft:#e4efe9;
-  --on-accent:#ffffff;      /* ink that sits on any saturated fill */
-  --need:#3f7d6a;
-  --want:#c08a4a;
-  --save:#4a6fa5;
-  --danger:#b4483c;
-  --warn:#b8862f;
-  --ok:#3f7d6a;
-  --high:#b4483c;
-  --med:#b8862f;
-  --low:#6b8f7d;
-  --radius:14px;
-  --radius-sm:10px;
-  --shadow:0 1px 2px rgba(28,27,25,.04), 0 8px 24px -12px rgba(28,27,25,.12);
-  --font:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --serif:'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
-  --sidebar-w:230px;
-  --pad:clamp(16px, 4vw, 32px);
+  --surface-2:#f1f2ee;
+  --surface-3:#e9ebe5;
+  --line:#e2e4dd;
+  --line-soft:#eceee8;
+
+  /* text */
+  --text:#161b18;
+  --text-2:#5d6660;
+  --text-3:#949c95;
+
+  /* accent and semantics */
+  --accent:#0f7a63;
+  --accent-hi:#129074;
+  --accent-soft:#e2f0ea;
+  --accent-ring:rgba(15,122,99,.16);
+  --on-accent:#ffffff;
+
+  --need:#2f7d68;
+  --want:#c07f36;
+  --save:#3f6ea8;
+  --danger:#b8453a;
+  --warn:#b07c25;
+  --ok:#2f7d68;
+  --high:#b8453a;
+  --med:#b07c25;
+  --low:#5d8d7a;
+
+  /* form */
+  --radius:18px;
+  --radius-sm:12px;
+  --radius-xs:9px;
+  --shadow-sm:0 1px 2px rgba(22,27,24,.05);
+  --shadow:0 1px 3px rgba(22,27,24,.05), 0 12px 28px -18px rgba(22,27,24,.22);
+  --shadow-lg:0 24px 60px -28px rgba(22,27,24,.35);
+
+  --font:'Plus Jakarta Sans','Segoe UI Variable',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  --serif:'Fraunces','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+
+  --sidebar-w:246px;
+  --pad:clamp(16px,4vw,36px);
 }
 
-/* Dark palette, defined for all three viewer states: an OS preference with no
-   explicit choice, and an explicit choice in either direction. */
+/* Dark palette for all three viewer states: an OS preference with
+   nothing stamped, and an explicit choice in either direction. */
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#151513;
-    --surface:#1e1e1c;
-    --surface-2:#262624;
-    --line:#333331;
-    --line-soft:#2b2b29;
-    --text:#f0eee9;
-    --text-2:#a8a49c;
-    --text-3:#78746d;
-    --accent:#6fb69c;
-    --accent-soft:#20302b;
-    --on-accent:#10201b;
-    --need:#6fb69c;
-    --want:#d4a768;
-    --save:#7fa3d4;
-    --danger:#e07a6c;
-    --warn:#d4a768;
-    --ok:#6fb69c;
-    --high:#e07a6c;
-    --med:#d4a768;
-    --low:#8fb8a5;
-    --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.6);
+    --bg:#0f1311;
+    --surface:#171d1a;
+    --surface-2:#1f2723;
+    --surface-3:#28312c;
+    --line:#2b342f;
+    --line-soft:#232b27;
+    --text:#eef1ee;
+    --text-2:#a3ada7;
+    --text-3:#6f7a74;
+    --accent:#56c4a3;
+    --accent-hi:#6ad3b3;
+    --accent-soft:#16302a;
+    --accent-ring:rgba(86,196,163,.2);
+    --on-accent:#08201a;
+    --need:#56c4a3;
+    --want:#d9a45f;
+    --save:#7ba6dd;
+    --danger:#e5806f;
+    --warn:#d9a45f;
+    --ok:#56c4a3;
+    --high:#e5806f;
+    --med:#d9a45f;
+    --low:#84b8a3;
+    --shadow-sm:0 1px 2px rgba(0,0,0,.35);
+    --shadow:0 1px 3px rgba(0,0,0,.4), 0 12px 28px -18px rgba(0,0,0,.8);
+    --shadow-lg:0 24px 60px -28px rgba(0,0,0,.9);
+  }
 }
-}
-
 :root[data-theme="dark"]{
-  --bg:#151513;
-  --surface:#1e1e1c;
-  --surface-2:#262624;
-  --line:#333331;
-  --line-soft:#2b2b29;
-  --text:#f0eee9;
-  --text-2:#a8a49c;
-  --text-3:#78746d;
-  --accent:#6fb69c;
-  --accent-soft:#20302b;
-  --on-accent:#10201b;
-  --need:#6fb69c;
-  --want:#d4a768;
-  --save:#7fa3d4;
-  --danger:#e07a6c;
-  --warn:#d4a768;
-  --ok:#6fb69c;
-  --high:#e07a6c;
-  --med:#d4a768;
-  --low:#8fb8a5;
-  --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.6);
+  --bg:#0f1311;
+  --surface:#171d1a;
+  --surface-2:#1f2723;
+  --surface-3:#28312c;
+  --line:#2b342f;
+  --line-soft:#232b27;
+  --text:#eef1ee;
+  --text-2:#a3ada7;
+  --text-3:#6f7a74;
+  --accent:#56c4a3;
+  --accent-hi:#6ad3b3;
+  --accent-soft:#16302a;
+  --accent-ring:rgba(86,196,163,.2);
+  --on-accent:#08201a;
+  --need:#56c4a3;
+  --want:#d9a45f;
+  --save:#7ba6dd;
+  --danger:#e5806f;
+  --warn:#d9a45f;
+  --ok:#56c4a3;
+  --high:#e5806f;
+  --med:#d9a45f;
+  --low:#84b8a3;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.35);
+  --shadow:0 1px 3px rgba(0,0,0,.4), 0 12px 28px -18px rgba(0,0,0,.8);
+  --shadow-lg:0 24px 60px -28px rgba(0,0,0,.9);
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -105,95 +136,125 @@ body{
   color:var(--text);
   font-size:15px;
   line-height:1.55;
+  letter-spacing:-.005em;
   -webkit-font-smoothing:antialiased;
   overflow-x:hidden;
 }
-h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.015em;line-height:1.25}
-h1{font-size:clamp(1.5rem,4vw,1.9rem)}
-h2{font-size:clamp(1.15rem,3vw,1.4rem)}
-h3{font-size:1rem}
-h4{font-size:.875rem}
+h1,h2,h3,h4{margin:0;font-weight:650;letter-spacing:-.022em;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(1.6rem,4.5vw,2.05rem)}
+h2{font-size:clamp(1.3rem,3.4vw,1.6rem)}
+h3{font-size:1.02rem}
+h4{font-size:.875rem;font-weight:600}
 p{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 .is-hidden{display:none !important}
 .only-mobile{display:none !important}
-.mono{font-variant-numeric:tabular-nums}
+.mono,.stat-value,.pct,.countdown,.kcal{font-variant-numeric:tabular-nums}
+.ico{flex:0 0 auto;vertical-align:-.18em}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
 
 /* ---------- buttons ---------- */
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:7px;
   border:1px solid var(--line);background:var(--surface);color:var(--text);
-  border-radius:var(--radius-sm);padding:9px 15px;cursor:pointer;
-  font-size:.875rem;font-weight:500;transition:.15s ease;white-space:nowrap;
+  border-radius:999px;padding:10px 17px;cursor:pointer;
+  font-size:.875rem;font-weight:550;transition:background .15s,border-color .15s,transform .1s,color .15s;
+  white-space:nowrap;box-shadow:var(--shadow-sm);
 }
 .btn:hover{background:var(--surface-2);border-color:var(--text-3)}
 .btn:active{transform:translateY(1px)}
-.btn-primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.btn-primary:hover{filter:brightness(1.08);background:var(--accent);border-color:var(--accent)}
-.btn-ghost{background:transparent;border-color:transparent;color:var(--text-2)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:0 1px 2px var(--accent-ring),0 8px 18px -10px var(--accent-ring)}
+.btn-primary:hover{background:var(--accent-hi);border-color:var(--accent-hi);color:var(--on-accent)}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--text-2);box-shadow:none}
 .btn-ghost:hover{background:var(--surface-2);color:var(--text)}
-.btn-sm{padding:6px 11px;font-size:.8rem}
+.btn-sm{padding:7px 13px;font-size:.81rem}
 .btn-block{width:100%}
-.btn-icon{padding:8px 10px}
+.btn-icon{padding:9px 11px}
 .btn-danger{color:var(--danger);border-color:var(--line)}
 .btn-danger:hover{background:var(--danger);color:var(--on-accent);border-color:var(--danger)}
+.linkish{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .theme-dot{
-  width:13px;height:13px;border-radius:50%;border:1.5px solid currentColor;flex:0 0 13px;
+  width:14px;height:14px;border-radius:50%;border:1.6px solid currentColor;flex:0 0 14px;
   background:linear-gradient(to right,currentColor 0 50%,transparent 50% 100%);
 }
-.linkish{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;font-weight:500;text-decoration:underline;text-underline-offset:3px}
 
 /* ---------- forms ---------- */
-.field{display:block;margin-bottom:14px}
-.field>span{display:block;font-size:.8rem;font-weight:500;color:var(--text-2);margin-bottom:6px}
-.field .sub{display:block;color:var(--text-3);font-size:.72rem;margin-top:5px}
+.field{display:block;margin-bottom:16px}
+.field>span{display:block;font-size:.78rem;font-weight:600;color:var(--text-2);margin-bottom:7px;letter-spacing:.005em}
+.field .sub{display:block;color:var(--text-3);font-size:.74rem;margin-top:6px;line-height:1.5}
 input[type=text],input[type=password],input[type=number],input[type=date],input[type=time],select,textarea{
-  width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius-sm);
-  background:var(--surface);transition:.15s;
+  width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:var(--radius-sm);
+  background:var(--surface);transition:border-color .15s,box-shadow .15s;
 }
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-textarea{resize:vertical;min-height:80px;font-family:inherit}
-.form-msg{min-height:18px;font-size:.8rem;color:var(--danger);margin:2px 0 8px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-ring)}
+input:disabled{background:var(--surface-2);color:var(--text-3)}
+textarea{resize:vertical;min-height:88px;font-family:inherit;line-height:1.55}
+.form-msg{min-height:18px;font-size:.82rem;color:var(--danger);margin:2px 0 8px}
 .form-msg.ok{color:var(--ok)}
-.hint{font-size:.82rem;color:var(--text-2);text-align:center;margin-top:14px}
+.hint{font-size:.83rem;color:var(--text-2);text-align:center;margin-top:16px}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row>*{flex:1 1 140px;min-width:0}
 
-/* choice chips */
 .choices{display:flex;flex-wrap:wrap;gap:8px}
 .choice{
   border:1px solid var(--line);background:var(--surface);border-radius:999px;
-  padding:8px 14px;cursor:pointer;font-size:.85rem;transition:.15s;
+  padding:9px 15px;cursor:pointer;font-size:.85rem;font-weight:500;
+  transition:background .15s,border-color .15s,color .15s;
 }
 .choice:hover{border-color:var(--text-3)}
 .choice.is-on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 
+/* ---------- storage warning ---------- */
+.storage-warning{
+  background:var(--danger);color:#fff;padding:12px var(--pad);font-size:.85rem;line-height:1.5;
+  position:relative;z-index:70;
+}
+.storage-warning strong{display:block;font-weight:650}
+
 /* ---------- auth ---------- */
 .auth-screen,.onboard-screen{
   min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:var(--pad);
+  background:
+    radial-gradient(80ch 60ch at 50% -20%,var(--accent-soft) 0%,transparent 60%),
+    var(--bg);
 }
 .auth-card,.onboard-card{
-  width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);
-  border-radius:var(--radius);padding:clamp(22px,5vw,34px);box-shadow:var(--shadow);
+  width:100%;max-width:430px;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);padding:clamp(24px,5vw,38px);box-shadow:var(--shadow);
 }
-.onboard-card{max-width:560px}
-.brand{text-align:center;margin-bottom:22px}
-.brand-mark{font-size:1.6rem;color:var(--accent);line-height:1}
-.brand h1{margin-top:6px}
-.brand-sub{color:var(--text-2);font-size:.85rem;margin-top:4px}
-.seg{display:flex;background:var(--surface-2);border-radius:var(--radius-sm);padding:3px;margin-bottom:20px}
-.seg-btn{flex:1;border:0;background:transparent;padding:8px;border-radius:8px;cursor:pointer;font-size:.85rem;font-weight:500;color:var(--text-2);transition:.15s}
-.seg-btn.is-active{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.06)}
-.disclaimer{margin-top:20px;font-size:.72rem;color:var(--text-3);text-align:center;line-height:1.5}
+.onboard-card{max-width:580px}
+.brand{text-align:center;margin-bottom:26px}
+.brand-mark{
+  display:inline-grid;place-items:center;width:52px;height:52px;border-radius:16px;
+  background:var(--accent);color:var(--on-accent);font-size:1.5rem;line-height:1;
+  box-shadow:0 10px 24px -12px var(--accent-ring);
+}
+.brand h1{margin-top:14px}
+.brand-sub{color:var(--text-2);font-size:.87rem;margin-top:6px}
+.seg{display:flex;background:var(--surface-2);border-radius:999px;padding:4px;margin-bottom:22px}
+.seg-btn{
+  flex:1;border:0;background:transparent;padding:9px;border-radius:999px;cursor:pointer;
+  font-size:.85rem;font-weight:600;color:var(--text-2);transition:.15s;
+}
+.seg-btn.is-active{background:var(--surface);color:var(--text);box-shadow:var(--shadow-sm)}
+.disclaimer{margin-top:22px;font-size:.74rem;color:var(--text-3);text-align:center;line-height:1.55}
+
+.google-wrap{display:flex;justify-content:center;min-height:0;margin-bottom:4px}
+.auth-divider{
+  display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--text-3);
+  font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;font-weight:600;
+}
+.auth-divider::before,.auth-divider::after{content:"";flex:1;height:1px;background:var(--line)}
 
 /* ---------- onboarding ---------- */
-.onboard-head{margin-bottom:22px}
-.progress-line{height:3px;background:var(--surface-2);border-radius:2px;overflow:hidden}
-.progress-line span{display:block;height:100%;background:var(--accent);width:0;transition:width .35s cubic-bezier(.4,0,.2,1)}
-.step-count{font-size:.72rem;color:var(--text-3);margin-top:10px;letter-spacing:.04em;text-transform:uppercase}
-.q-title{font-size:1.25rem;font-weight:600;letter-spacing:-.02em;margin-bottom:6px}
-.q-help{color:var(--text-2);font-size:.85rem;margin-bottom:18px}
-.onboard-actions{display:flex;gap:10px;margin-top:20px}
+.onboard-head{margin-bottom:26px}
+.progress-line{height:4px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.progress-line span{display:block;height:100%;background:var(--accent);width:0;border-radius:99px;transition:width .4s cubic-bezier(.4,0,.2,1)}
+.step-count{font-size:.72rem;color:var(--text-3);margin-top:11px;letter-spacing:.07em;text-transform:uppercase;font-weight:600}
+.q-title{font-size:1.35rem;font-weight:650;letter-spacing:-.024em;margin-bottom:7px;text-wrap:balance}
+.q-help{color:var(--text-2);font-size:.87rem;margin-bottom:22px;line-height:1.55}
+.onboard-actions{display:flex;gap:10px;margin-top:24px}
 .onboard-actions .btn{flex:1}
 .q-body>.field:last-child{margin-bottom:0}
 
@@ -201,232 +262,265 @@ textarea{resize:vertical;min-height:80px;font-family:inherit}
 .app{min-height:100vh;min-height:100dvh;display:flex}
 .sidebar{
   width:var(--sidebar-w);flex:0 0 var(--sidebar-w);border-right:1px solid var(--line);
-  background:var(--surface);padding:22px 14px;display:flex;flex-direction:column;
+  background:var(--surface);padding:24px 16px;display:flex;flex-direction:column;
   position:sticky;top:0;height:100vh;height:100dvh;
 }
-.side-brand{display:flex;align-items:center;gap:9px;padding:0 10px 20px;font-weight:600;letter-spacing:-.01em}
-.side-nav{display:flex;flex-direction:column;gap:2px;flex:1}
+.side-brand{
+  display:flex;align-items:center;gap:11px;padding:0 8px 24px;font-weight:700;
+  letter-spacing:-.02em;font-size:1.05rem;
+}
+.side-brand .brand-mark{width:34px;height:34px;border-radius:11px;font-size:1rem}
+.side-nav{display:flex;flex-direction:column;gap:3px;flex:1}
 .nav-item{
-  display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:var(--radius-sm);
-  border:0;background:transparent;cursor:pointer;color:var(--text-2);font-size:.875rem;
-  text-align:left;width:100%;transition:.15s;
+  display:flex;align-items:center;gap:12px;padding:10px 13px;border-radius:var(--radius-sm);
+  border:0;background:transparent;cursor:pointer;color:var(--text-2);font-size:.895rem;
+  font-weight:500;text-align:left;width:100%;transition:background .15s,color .15s;
 }
 .nav-item:hover{background:var(--surface-2);color:var(--text)}
-.nav-item.is-active{background:var(--accent-soft);color:var(--accent);font-weight:600}
-.nav-ico{width:18px;text-align:center;font-size:1rem;flex:0 0 18px}
-.side-foot{display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line-soft);padding-top:12px}
-.side-foot .btn{justify-content:flex-start}
+.nav-item.is-active{background:var(--accent-soft);color:var(--accent);font-weight:650}
+.nav-ico{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.side-foot{display:flex;flex-direction:column;gap:3px;border-top:1px solid var(--line-soft);padding-top:14px}
+.side-foot .btn{justify-content:flex-start;padding-left:13px;gap:11px}
+.ico-slot{display:inline-flex;align-items:center;line-height:0}
 
+.main-col{flex:1;min-width:0;display:flex;flex-direction:column}
 @media (min-width:900px){
-  /* paint the sidebar column full height, however long the page gets */
   .app{background:linear-gradient(to right,var(--surface) 0 var(--sidebar-w),var(--bg) var(--sidebar-w))}
 }
-.main-col{flex:1;min-width:0;display:flex;flex-direction:column}
-.topbar{
-  display:flex;justify-content:space-between;align-items:flex-start;gap:14px;
-  padding:22px var(--pad) 6px;
-}
-.topbar-sub{color:var(--text-2);font-size:.85rem;margin-top:3px}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:26px var(--pad) 8px}
+.topbar-sub{color:var(--text-2);font-size:.87rem;margin-top:4px}
 .topbar-right{display:flex;align-items:center;gap:8px}
 .today-chip{
-  font-size:.75rem;color:var(--text-2);background:var(--surface);border:1px solid var(--line);
-  padding:5px 11px;border-radius:999px;white-space:nowrap;
+  font-size:.76rem;font-weight:550;color:var(--text-2);background:var(--surface);
+  border:1px solid var(--line);padding:6px 13px;border-radius:999px;white-space:nowrap;
+  box-shadow:var(--shadow-sm);
 }
-.content{padding:18px var(--pad) 60px;max-width:1180px;width:100%}
+.content{padding:20px var(--pad) 64px;max-width:1200px;width:100%}
 .tabbar{display:none}
 
-/* ---------- cards & grid ---------- */
+/* ---------- cards ---------- */
 .card{
   background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-  padding:clamp(16px,3vw,22px);
+  padding:clamp(18px,3vw,26px);box-shadow:var(--shadow-sm);
 }
-.card+.card{margin-top:16px}
-.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
-.card-head h3{letter-spacing:-.01em}
-.card-sub{font-size:.8rem;color:var(--text-2);margin-top:2px}
-.grid{display:grid;gap:16px}
+.card+.card{margin-top:18px}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.card-sub{font-size:.83rem;color:var(--text-2);margin-top:3px;line-height:1.55}
+.grid{display:grid;gap:18px}
 .grid-2{grid-template-columns:1fr}
 .grid-3{grid-template-columns:1fr}
-.stack{display:flex;flex-direction:column;gap:16px}
-.section-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--text-3);font-weight:600;margin-bottom:10px}
-.divider{height:1px;background:var(--line-soft);margin:16px 0}
-.empty{color:var(--text-3);font-size:.85rem;text-align:center;padding:24px 10px;line-height:1.6}
+.stack{display:flex;flex-direction:column;gap:18px}
+.stack .card+.card{margin-top:0}
+.section-label{font-size:.71rem;text-transform:uppercase;letter-spacing:.09em;color:var(--text-3);font-weight:700;margin-bottom:12px}
+.divider{height:1px;background:var(--line-soft);margin:18px 0}
+.empty{color:var(--text-3);font-size:.86rem;text-align:center;padding:28px 10px;line-height:1.65}
 
 /* ---------- progress ---------- */
-.bigbar{height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden}
-.bigbar>span{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .5s cubic-bezier(.4,0,.2,1)}
-.pct{font-size:clamp(2rem,7vw,2.6rem);font-weight:600;letter-spacing:-.03em;line-height:1}
-.pct small{font-size:.9rem;color:var(--text-2);font-weight:400;margin-left:3px}
-.mini-bar{height:5px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin-top:8px}
-.mini-bar>span{display:block;height:100%;border-radius:99px;transition:width .4s}
+.bigbar{height:10px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.bigbar>span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-hi));border-radius:99px;transition:width .55s cubic-bezier(.4,0,.2,1)}
+.pct{font-size:clamp(2.4rem,8vw,3rem);font-weight:700;letter-spacing:-.04em;line-height:1}
+.pct small{font-size:.95rem;color:var(--text-2);font-weight:500;margin-left:4px;letter-spacing:0}
+.mini-bar{height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin-top:9px}
+.mini-bar>span{display:block;height:100%;border-radius:99px;transition:width .45s}
 
 /* ---------- quote ---------- */
-.quote-card{background:var(--accent-soft);border-color:transparent}
-.quote-text{font-family:var(--serif);font-size:clamp(1.05rem,2.6vw,1.3rem);line-height:1.55;color:var(--text);font-style:italic}
-.quote-by{font-size:.8rem;color:var(--text-2);margin-top:10px}
+.quote-card{
+  background:linear-gradient(150deg,var(--accent-soft),var(--surface-2));
+  border-color:transparent;display:flex;flex-direction:column;justify-content:center;
+}
+.quote-text{font-family:var(--serif);font-size:clamp(1.1rem,2.7vw,1.4rem);line-height:1.45;color:var(--text);font-weight:500}
+.quote-by{font-size:.81rem;color:var(--text-2);margin-top:12px;font-weight:550}
+.quote-card .btn{align-self:flex-start}
+
+/* ---------- calendar ---------- */
+.cal-nav{display:flex;align-items:center;gap:4px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-head{margin-bottom:6px}
+.cal-dow{
+  text-align:center;font-size:.68rem;font-weight:700;color:var(--text-3);
+  text-transform:uppercase;letter-spacing:.06em;padding:2px 0;
+}
+.cal-cell{
+  position:relative;border:1px solid transparent;background:transparent;cursor:pointer;
+  border-radius:var(--radius-xs);padding:7px 2px 6px;display:flex;flex-direction:column;
+  align-items:center;gap:5px;transition:background .15s,border-color .15s;min-height:52px;
+}
+.cal-cell:hover{background:var(--surface-2)}
+.cal-cell.is-blank{cursor:default;pointer-events:none}
+.cal-num{font-size:.82rem;font-weight:550;color:var(--text-2);font-variant-numeric:tabular-nums;line-height:1}
+.cal-cell.is-past .cal-num{color:var(--text-3)}
+.cal-cell.is-today .cal-num{color:var(--accent);font-weight:750}
+.cal-cell.is-sel{background:var(--accent-soft);border-color:var(--accent)}
+.cal-cell.is-sel .cal-num{color:var(--accent);font-weight:750}
+.cal-marks{display:flex;align-items:center;gap:3px;height:12px}
+.cal-ring{
+  width:11px;height:11px;border-radius:50%;
+  background:conic-gradient(var(--accent) calc(var(--pct)*1%),var(--surface-3) 0);
+  position:relative;
+}
+.cal-ring::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--surface)}
+.cal-cell.is-sel .cal-ring::after{background:var(--accent-soft)}
+.cal-cell.is-full .cal-ring::after{background:var(--accent)}
+.cal-dot-empty{width:4px;height:4px;border-radius:50%;background:var(--surface-2)}
+.cal-goal{width:5px;height:5px;border-radius:50%;background:var(--want)}
 
 /* ---------- tasks ---------- */
-.task{
-  display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--line-soft);
-}
+.task{display:flex;align-items:flex-start;gap:13px;padding:13px 0;border-bottom:1px solid var(--line-soft)}
 .task:last-child{border-bottom:0}
 .tick{
-  flex:0 0 20px;width:20px;height:20px;margin-top:2px;border:1.5px solid var(--line);border-radius:6px;
+  flex:0 0 22px;width:22px;height:22px;margin-top:1px;border:1.6px solid var(--line);border-radius:7px;
   background:transparent;cursor:pointer;display:grid;place-items:center;color:transparent;
-  font-size:.7rem;transition:.15s;padding:0;
+  transition:background .15s,border-color .15s,color .15s;padding:0;
 }
-.tick:hover{border-color:var(--accent)}
+.tick:hover{border-color:var(--accent);background:var(--accent-soft)}
 .tick.is-done{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .task-main{flex:1;min-width:0}
-.task-title{font-size:.92rem;word-break:break-word}
-.task.is-done .task-title{text-decoration:line-through;color:var(--text-3)}
-.task-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:5px}
+.task-title{font-size:.925rem;font-weight:500;word-break:break-word;line-height:1.45}
+.task.is-done .task-title{text-decoration:line-through;color:var(--text-3);font-weight:400}
+.task-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
 .task-actions{display:flex;gap:2px;flex:0 0 auto}
 .tag{
-  font-size:.68rem;padding:2px 8px;border-radius:999px;border:1px solid var(--line);
-  color:var(--text-2);white-space:nowrap;letter-spacing:.02em;
+  font-size:.69rem;font-weight:600;padding:3px 9px;border-radius:999px;
+  background:var(--surface-2);border:1px solid transparent;color:var(--text-2);
+  white-space:nowrap;letter-spacing:.01em;
 }
-.tag-high{color:var(--high);border-color:currentColor}
-.tag-medium{color:var(--med);border-color:currentColor}
-.tag-low{color:var(--low);border-color:currentColor}
-.tag-late{color:var(--danger);border-color:currentColor;font-weight:600}
-.tag-auto{background:var(--surface-2);border-color:transparent}
-.icon-btn{border:0;background:transparent;color:var(--text-3);cursor:pointer;padding:4px 6px;border-radius:6px;font-size:.85rem;line-height:1}
+.tag-high{color:var(--high);background:transparent;border-color:currentColor}
+.tag-medium{color:var(--med);background:transparent;border-color:currentColor}
+.tag-low{color:var(--low);background:transparent;border-color:currentColor}
+.tag-late{color:var(--danger);background:transparent;border-color:currentColor}
+.tag-auto{background:var(--surface-2);color:var(--text-3)}
+.tag-mine{background:var(--accent-soft);color:var(--accent)}
+.icon-btn{
+  border:0;background:transparent;color:var(--text-3);cursor:pointer;padding:6px;
+  border-radius:8px;line-height:0;transition:background .15s,color .15s;
+}
 .icon-btn:hover{background:var(--surface-2);color:var(--text)}
-.icon-btn.del:hover{color:var(--danger)}
+.icon-btn.del:hover{color:var(--danger);background:var(--surface-2)}
 
 /* ---------- goals ---------- */
-.goal{padding:14px 0;border-bottom:1px solid var(--line-soft)}
+.goal{padding:16px 0;border-bottom:1px solid var(--line-soft)}
 .goal:last-child{border-bottom:0}
 .goal-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .countdown{
-  font-variant-numeric:tabular-nums;font-size:.78rem;color:var(--text-2);
-  background:var(--surface-2);padding:3px 9px;border-radius:999px;white-space:nowrap;
+  font-size:.78rem;font-weight:600;color:var(--text-2);background:var(--surface-2);
+  padding:4px 11px;border-radius:999px;white-space:nowrap;
 }
 .countdown.is-urgent{color:var(--danger);background:transparent;border:1px solid currentColor}
-.countdown.is-over{color:var(--danger)}
+.countdown.is-over{color:var(--danger);background:transparent;border:1px solid currentColor}
 
-/* ---------- insight panel ---------- */
-.insights{border-left:3px solid var(--line);padding-left:14px;display:flex;flex-direction:column;gap:14px}
-.insight-item h4{display:flex;align-items:center;gap:7px;font-size:.85rem}
-.insight-item p{font-size:.83rem;color:var(--text-2);margin-top:3px;line-height:1.55}
-.dot{width:7px;height:7px;border-radius:50%;flex:0 0 7px;display:inline-block}
+/* ---------- insights ---------- */
+.insights{display:flex;flex-direction:column;gap:16px}
+.insight-item{
+  border-left:3px solid var(--line);padding:2px 0 2px 15px;
+}
+.insight-item h4{display:flex;align-items:center;gap:8px;font-size:.885rem;line-height:1.45}
+.insight-item p{font-size:.845rem;color:var(--text-2);margin-top:5px;line-height:1.6}
+.dot{width:8px;height:8px;border-radius:50%;flex:0 0 8px;display:inline-block}
 .dot-bad{background:var(--danger)}.dot-warn{background:var(--warn)}.dot-good{background:var(--ok)}
 
-/* ---------- suggestion list ---------- */
-.sugg{
-  display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;
-  border-bottom:1px solid var(--line-soft);
-}
+/* ---------- suggestions ---------- */
+.sugg{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line-soft)}
 .sugg:last-child{border-bottom:0}
-.sugg-name{font-size:.9rem}
-.sugg-meta{font-size:.75rem;color:var(--text-2);margin-top:2px}
-.kcal{font-size:.8rem;color:var(--text-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sugg-name{font-size:.91rem;font-weight:500}
+.sugg-meta{font-size:.77rem;color:var(--text-2);margin-top:3px}
+.kcal{font-size:.81rem;font-weight:550;color:var(--text-2);white-space:nowrap}
 
 /* ---------- stats ---------- */
-.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px}
-.stat{background:var(--surface-2);border-radius:var(--radius-sm);padding:13px}
-.stat-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3);font-weight:600}
-.stat-value{font-size:1.25rem;font-weight:600;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}
-.stat-value small{font-size:.72rem;font-weight:400;color:var(--text-2)}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px}
+.stat{background:var(--surface-2);border-radius:var(--radius-sm);padding:15px}
+.stat-label{font-size:.69rem;text-transform:uppercase;letter-spacing:.07em;color:var(--text-3);font-weight:700}
+.stat-value{font-size:1.35rem;font-weight:700;letter-spacing:-.03em;margin-top:5px;line-height:1.2}
+.stat-value small{font-size:.73rem;font-weight:500;color:var(--text-2);letter-spacing:0}
 
 /* ---------- finance ---------- */
-.split-bar{display:flex;height:34px;border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--line)}
-.split-seg{display:grid;place-items:center;font-size:.72rem;color:var(--on-accent);font-weight:600;min-width:0;overflow:hidden}
-.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px}
-.legend-item{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--text-2)}
+.split-bar{display:flex;height:38px;border-radius:var(--radius-sm);overflow:hidden}
+.split-seg{display:grid;place-items:center;font-size:.74rem;color:#fff;font-weight:700;min-width:0;overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px}
+.legend-item{display:flex;align-items:center;gap:7px;font-size:.79rem;color:var(--text-2);font-weight:500}
 .chart-wrap{width:100%;overflow-x:auto}
 .chart{width:100%;min-width:280px;height:auto;display:block}
-.bucket{padding:12px 0;border-bottom:1px solid var(--line-soft)}
+.bucket{padding:14px 0;border-bottom:1px solid var(--line-soft)}
 .bucket:last-child{border-bottom:0}
-.bucket-top{display:flex;justify-content:space-between;font-size:.85rem;gap:10px}
-.expense{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line-soft);font-size:.88rem}
+.bucket-top{display:flex;justify-content:space-between;font-size:.87rem;gap:10px;font-weight:500}
+.expense{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line-soft);font-size:.885rem}
 .expense:last-child{border-bottom:0}
-.swatch{width:9px;height:9px;border-radius:3px;flex:0 0 9px}
+.swatch{width:10px;height:10px;border-radius:3px;flex:0 0 10px}
 
-/* ---------- log rows ---------- */
-.log-line{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line-soft);font-size:.85rem}
+/* ---------- logs ---------- */
+.log-line{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line-soft);font-size:.87rem}
 .log-line:last-child{border-bottom:0}
-.log-sub{font-size:.75rem;color:var(--text-3)}
+.log-sub{font-size:.76rem;color:var(--text-3)}
 
 /* ---------- modal ---------- */
 .modal-back{
-  position:fixed;inset:0;background:rgba(20,19,17,.45);backdrop-filter:blur(2px);
+  position:fixed;inset:0;background:rgba(14,18,16,.5);backdrop-filter:blur(3px);
   display:grid;place-items:center;padding:16px;z-index:60;animation:fade .15s ease;
 }
 .modal{
   background:var(--surface);border-radius:var(--radius);border:1px solid var(--line);
-  width:100%;max-width:440px;max-height:88vh;overflow-y:auto;padding:clamp(18px,4vw,26px);
-  box-shadow:var(--shadow);animation:pop .18s cubic-bezier(.3,1.3,.6,1);
+  width:100%;max-width:452px;max-height:88vh;overflow-y:auto;padding:clamp(20px,4vw,28px);
+  box-shadow:var(--shadow-lg);animation:pop .2s cubic-bezier(.3,1.3,.6,1);
 }
-.modal h3{margin-bottom:16px}
-.modal-actions{display:flex;gap:10px;margin-top:18px}
+.modal h3{margin-bottom:18px;font-size:1.12rem}
+.modal-actions{display:flex;gap:10px;margin-top:20px}
 .modal-actions .btn{flex:1}
 @keyframes fade{from{opacity:0}}
-@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}}
+
+/* ---------- scanner ---------- */
+.scan-frame{position:relative;width:100%;aspect-ratio:4/3;background:#000;border-radius:var(--radius-sm);overflow:hidden;margin-bottom:14px}
+.scan-frame video{width:100%;height:100%;object-fit:cover;display:block}
+.scan-line{position:absolute;left:8%;right:8%;top:50%;height:2px;background:var(--danger);box-shadow:0 0 14px var(--danger);opacity:.9}
 
 /* ---------- toast ---------- */
-.toast-root{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:90vw}
-.toast{background:var(--text);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:.82rem;box-shadow:var(--shadow);animation:pop .2s ease}
+.toast-root{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));
+  z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;
+  width:max-content;max-width:90vw;
+}
+.toast{background:var(--text);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:.83rem;font-weight:550;box-shadow:var(--shadow-lg);animation:pop .2s ease}
 
 /* ============================================================
    RESPONSIVE
    ============================================================ */
-
-/* tablet and up */
 @media (min-width:640px){
   body{font-size:15.5px}
   .grid-2{grid-template-columns:1fr 1fr}
   .grid-3{grid-template-columns:1fr 1fr}
+  .cal-cell{min-height:60px}
 }
-
-/* laptop and up */
 @media (min-width:1024px){
   .grid-3{grid-template-columns:repeat(3,1fr)}
-  .content{padding-top:22px}
 }
 
-/* phone / small tablet: sidebar → bottom tab bar */
 @media (max-width:899px){
   .only-mobile{display:inline-flex !important}
   .sidebar{display:none}
   .app{flex-direction:column}
-  .topbar{padding:16px var(--pad) 4px;position:sticky;top:0;background:var(--bg);z-index:20;border-bottom:1px solid transparent}
+  .topbar{padding:18px var(--pad) 6px;position:sticky;top:0;background:var(--bg);z-index:20;border-bottom:1px solid transparent;transition:border-color .2s}
   .topbar.is-stuck{border-bottom-color:var(--line)}
-  .content{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  .content{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
   .tabbar{
     display:flex;position:fixed;bottom:0;left:0;right:0;z-index:40;
-    background:var(--surface);border-top:1px solid var(--line);
-    padding:6px 4px calc(6px + env(safe-area-inset-bottom));
-    overflow-x:auto;scrollbar-width:none;
+    background:color-mix(in srgb,var(--surface) 92%,transparent);
+    backdrop-filter:blur(12px);border-top:1px solid var(--line);
+    padding:7px 4px calc(7px + env(safe-area-inset-bottom));
   }
-  .tabbar::-webkit-scrollbar{display:none}
   .tab-item{
     flex:1 1 0;min-width:0;border:0;background:transparent;cursor:pointer;
-    display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;
-    color:var(--text-3);font-size:.6rem;border-radius:10px;transition:.15s;letter-spacing:.01em;
+    display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 2px;
+    color:var(--text-3);font-size:.6rem;font-weight:600;border-radius:10px;transition:color .15s;
   }
   .tab-item>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .tab-item .nav-ico{font-size:1.15rem}
   .tab-item.is-active{color:var(--accent)}
   .modal-back{align-items:flex-end}
-  .modal{max-width:100%;border-radius:var(--radius) var(--radius) 0 0;animation:slideup .22s ease}
-  @keyframes slideup{from{transform:translateY(24px);opacity:0}}
+  .modal{max-width:100%;border-radius:var(--radius) var(--radius) 0 0;animation:slideup .24s ease}
+  @keyframes slideup{from{transform:translateY(28px);opacity:0}}
+  .cal-cell{min-height:46px;padding:6px 0 5px}
 }
 
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms !important;transition-duration:.01ms !important}
-}
-
-/* ---------- barcode scanner sheet ---------- */
-.scan-frame{
-  position:relative;width:100%;aspect-ratio:4/3;background:#000;border-radius:var(--radius-sm);
-  overflow:hidden;margin-bottom:14px;
-}
-.scan-frame video{width:100%;height:100%;object-fit:cover;display:block}
-.scan-line{
-  position:absolute;left:8%;right:8%;top:50%;height:2px;background:var(--danger);
-  box-shadow:0 0 12px var(--danger);opacity:.9;
 }
 </style>
 </head>
@@ -436,10 +530,14 @@ textarea{resize:vertical;min-height:80px;font-family:inherit}
 <main id="screen-auth" class="auth-screen">
   <div class="auth-card">
     <div class="brand">
-      <span class="brand-mark">◍</span>
+      <span class="brand-mark"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5c4.7 0 8.5-3.8 8.5-8.5S16.7 3.5 12 3.5 3.5 7.3 3.5 12"/><path d="m7 12.5 3.2 3.2L17 8.8"/></svg></span>
       <h1>Be You</h1>
       <p class="brand-sub">Plan the present. Build the future.</p>
     </div>
+
+    <div class="google-wrap" id="google-btn"></div>
+    <p class="form-msg" id="google-msg"></p>
+    <div class="auth-divider is-hidden" id="auth-divider">or</div>
 
     <div class="seg" id="auth-seg">
       <button class="seg-btn is-active" data-auth="login">Log in</button>
@@ -504,11 +602,11 @@ textarea{resize:vertical;min-height:80px;font-family:inherit}
 <!-- ============ APP ============ -->
 <div id="screen-app" class="app is-hidden">
   <aside class="sidebar">
-    <div class="side-brand"><span class="brand-mark">◍</span><span class="side-name">Be You</span></div>
+    <div class="side-brand"><span class="brand-mark"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5c4.7 0 8.5-3.8 8.5-8.5S16.7 3.5 12 3.5 3.5 7.3 3.5 12"/><path d="m7 12.5 3.2 3.2L17 8.8"/></svg></span><span class="side-name">Be You</span></div>
     <nav class="side-nav" id="side-nav"></nav>
     <div class="side-foot">
-      <button class="btn btn-ghost btn-sm" id="btn-theme" title="Toggle theme"><span class="theme-dot"></span> Theme</button>
-      <button class="btn btn-ghost btn-sm" id="btn-logout">Log out</button>
+      <button class="btn btn-ghost btn-sm" id="btn-theme" title="Toggle theme"><span class="theme-dot"></span><span>Theme</span></button>
+      <button class="btn btn-ghost btn-sm" id="btn-logout"><span class="ico-slot" id="ico-logout"></span><span>Log out</span></button>
     </div>
   </aside>
 
@@ -534,6 +632,190 @@ textarea{resize:vertical;min-height:80px;font-family:inherit}
 <div id="toast-root" class="toast-root"></div>
 
 <script>
+/* ============================================================
+   CONFIG — the one file you edit by hand.
+
+   To switch on "Continue with Google":
+     1. Go to https://console.cloud.google.com/apis/credentials
+     2. Create Credentials -> OAuth client ID -> Web application
+     3. Under "Authorised JavaScript origins" add exactly:
+          https://rmworkwithkrishna-coder.github.io
+        (and http://localhost:8000 if you test locally)
+     4. Copy the Client ID it gives you and paste it below.
+
+   Leave it empty and the Google button simply does not appear —
+   username and password keep working either way.
+   ============================================================ */
+const CONFIG = {
+  googleClientId: ""
+};
+
+/* ============================================================
+   VAULT — durable storage
+   localStorage alone is fragile: private windows refuse it, and
+   Safari clears it after a week of not visiting. So everything is
+   mirrored into IndexedDB, which survives more, and the browser is
+   asked to mark the data persistent. Either store can rebuild the
+   other, and a write that genuinely fails is reported rather than
+   swallowed.
+   ============================================================ */
+const Vault = (function () {
+
+  const DB = "beyou", STORE = "kv", VERSION = 1;
+  let db = null;
+  let mirrored = false;          // is IndexedDB actually working?
+  let localOK = null;            // is localStorage actually working?
+
+  /* ---------- localStorage ---------- */
+  function probeLocal() {
+    if (localOK !== null) return localOK;
+    try {
+      const k = "beyou.probe";
+      localStorage.setItem(k, "1");
+      const back = localStorage.getItem(k);
+      localStorage.removeItem(k);
+      localOK = back === "1";
+    } catch (e) {
+      localOK = false;
+    }
+    return localOK;
+  }
+
+  const lsGet = (k) => {
+    try { return localStorage.getItem(k); } catch (e) { return null; }
+  };
+  const lsSet = (k, v) => {
+    try { localStorage.setItem(k, v); return true; } catch (e) { return false; }
+  };
+  const lsDel = (k) => { try { localStorage.removeItem(k); } catch (e) { /* blocked */ } };
+  const lsKeys = () => {
+    try { return Object.keys(localStorage).filter(k => k.indexOf("beyou.") === 0); }
+    catch (e) { return []; }
+  };
+
+  /* ---------- IndexedDB ---------- */
+  function openDB() {
+    return new Promise((resolve) => {
+      if (!window.indexedDB) return resolve(null);
+      let req;
+      try { req = indexedDB.open(DB, VERSION); } catch (e) { return resolve(null); }
+      req.onupgradeneeded = () => {
+        const d = req.result;
+        if (!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+      req.onblocked = () => resolve(null);
+      /* a browser that hangs on open must not hang the app */
+      setTimeout(() => resolve(req.readyState === "done" ? req.result : null), 3000);
+    });
+  }
+
+  function idb(mode, fn) {
+    return new Promise((resolve) => {
+      if (!db) return resolve(null);
+      let tx;
+      try { tx = db.transaction(STORE, mode); } catch (e) { return resolve(null); }
+      const store = tx.objectStore(STORE);
+      let out = null;
+      try { out = fn(store); } catch (e) { return resolve(null); }
+      tx.oncomplete = () => resolve(out && out.result !== undefined ? out.result : true);
+      tx.onerror = tx.onabort = () => resolve(null);
+    });
+  }
+
+  const idbGet = (k) => idb("readonly", (s) => s.get(k));
+  const idbSet = (k, v) => idb("readwrite", (s) => s.put(v, k));
+  const idbDel = (k) => idb("readwrite", (s) => s.delete(k));
+  const idbAll = () => idb("readonly", (s) => s.getAllKeys());
+
+  /* ---------- ask the browser not to throw the data away ---------- */
+  async function requestPersistence() {
+    try {
+      if (navigator.storage && navigator.storage.persist) {
+        if (await navigator.storage.persisted()) return true;
+        return await navigator.storage.persist();
+      }
+    } catch (e) { /* not supported */ }
+    return false;
+  }
+
+  /* ============================================================
+     Public surface. Reads are synchronous off localStorage with an
+     in-memory fallback; writes go to both stores.
+     ============================================================ */
+  const memory = {};            // last resort, and the source of truth when nothing else works
+
+  const api = {
+    /* Called once before the app renders. Restores from IndexedDB if
+       localStorage has been cleared underneath us. */
+    async boot() {
+      probeLocal();
+      db = await openDB();
+      mirrored = !!db;
+
+      if (mirrored) {
+        const keys = (await idbAll()) || [];
+        for (const k of keys) {
+          if (String(k).indexOf("beyou.") !== 0) continue;
+          const value = await idbGet(k);
+          if (value == null) continue;
+          memory[k] = value;
+          /* localStorage lost it (cleared, evicted, or a fresh private
+             window on a device that kept the database) — put it back */
+          if (lsGet(k) === null) lsSet(k, value);
+        }
+      }
+
+      /* seed memory from whatever localStorage already holds */
+      lsKeys().forEach(k => { const v = lsGet(k); if (v !== null) memory[k] = v; });
+
+      /* and make sure IndexedDB has a copy of it */
+      if (mirrored) {
+        for (const k of Object.keys(memory)) {
+          if ((await idbGet(k)) == null) await idbSet(k, memory[k]);
+        }
+      }
+
+      requestPersistence();      // fire and forget
+      return api.health();
+    },
+
+    get(key) {
+      const v = lsGet(key);
+      if (v !== null) return v;
+      return memory[key] !== undefined ? memory[key] : null;
+    },
+
+    /* Returns false only when the value could not be stored anywhere
+       durable — the caller is expected to tell the user. */
+    set(key, value) {
+      memory[key] = value;
+      const inLocal = lsSet(key, value);
+      if (mirrored) idbSet(key, value);
+      return inLocal || mirrored;
+    },
+
+    remove(key) {
+      delete memory[key];
+      lsDel(key);
+      if (mirrored) idbDel(key);
+    },
+
+    health() {
+      return {
+        localStorage: probeLocal(),
+        indexedDB: mirrored,
+        durable: probeLocal() || mirrored
+      };
+    },
+
+    requestPersistence
+  };
+
+  return api;
+})();
+
 /* ============================================================
    DATA — quotes, food table, exercise table, plan templates
    Everything here is static reference data used by the engine.
@@ -1085,6 +1367,9 @@ const Store = (function () {
   const K_ACCOUNTS = "beyou.accounts";
   const K_SESSION  = "beyou.session";
   const K_USER     = u => "beyou.user." + u.toLowerCase();
+  /* a Google account lives under its email, prefixed so it cannot collide
+     with a username someone chose */
+  const storageKey = (doc) => (doc.provider === "google" ? "google:" + doc.email : doc.username).toLowerCase();
   const K_THEME    = "beyou.theme";
 
   /* ---------- tiny helpers ---------- */
@@ -1093,9 +1378,13 @@ const Store = (function () {
     const x = d ? new Date(d) : new Date();
     return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
   };
-  const read = (k, fb) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } };
-  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { console.warn("save failed", e); return false; } };
-  const drop = (k) => { try { localStorage.removeItem(k); } catch (e) { /* storage blocked */ } };
+  /* All persistence goes through Vault, which mirrors localStorage and
+     IndexedDB so losing one does not lose the account. */
+  const read = (k, fb) => {
+    try { const v = Vault.get(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; }
+  };
+  const write = (k, v) => Vault.set(k, JSON.stringify(v));
+  const drop = (k) => Vault.remove(k);
 
   /* ============================================================
      Pure-JS SHA-256 → HMAC → PBKDF2.
@@ -1207,6 +1496,8 @@ const Store = (function () {
   function blankUser(username) {
     return {
       username,
+      provider: "password",
+      email: "",
       createdAt: new Date().toISOString(),
       onboarded: false,
       profile: {
@@ -1248,6 +1539,10 @@ const Store = (function () {
     onChange(fn) { listeners.push(fn); },
     emit() { listeners.forEach(fn => fn(current)); },
 
+    /* ----- startup ----- */
+    async boot() { return Vault.boot(); },
+    health: () => Vault.health(),
+
     /* ----- accounts ----- */
     accounts: () => read(K_ACCOUNTS, {}),
     userExists: (u) => !!read(K_ACCOUNTS, {})[String(u || "").toLowerCase()],
@@ -1266,12 +1561,14 @@ const Store = (function () {
       const salt = randomSalt();
       const hash = toHex(await derive(password, salt, algo, iters));
 
-      accounts[key] = { username: u, salt: toHex(salt), hash, algo, iters, createdAt: new Date().toISOString() };
-      write(K_ACCOUNTS, accounts);
+      accounts[key] = { username: u, salt: toHex(salt), hash, algo, iters, provider: "password", createdAt: new Date().toISOString() };
 
       current = blankUser(u);
-      write(K_USER(key), current);
-      write(K_SESSION, key);
+      const saved = write(K_ACCOUNTS, accounts) && write(K_USER(key), current) && write(K_SESSION, key);
+      if (!saved) {
+        current = null;
+        throw new Error("This browser is not letting the app save anything, so the account would vanish. Turn off private browsing, or allow site data for this page, and try again.");
+      }
       api.emit();
       return current;
     },
@@ -1287,6 +1584,36 @@ const Store = (function () {
       write(K_SESSION, key);
       api.emit();
       return current;
+    },
+
+    /* Google accounts are keyed by email and carry no password. */
+    loginWithGoogle(identity) {
+      const key = "google:" + String(identity.email).toLowerCase();
+      const accounts = read(K_ACCOUNTS, {});
+      let acc = accounts[key];
+      const isNew = !acc;
+      if (isNew) {
+        acc = { username: identity.email, provider: "google", email: identity.email,
+                name: identity.name || "", picture: identity.picture || "",
+                createdAt: new Date().toISOString() };
+      } else {
+        acc.name = identity.name || acc.name;
+        acc.picture = identity.picture || acc.picture;
+      }
+      accounts[key] = acc;
+
+      current = isNew ? blankUser(identity.email) : hydrate(read(K_USER(key), null), identity.email);
+      current.provider = "google";
+      current.email = identity.email;
+      if (identity.name && !current.profile.name) current.profile.name = identity.name.split(" ")[0];
+
+      const ok = write(K_ACCOUNTS, accounts) && write(K_USER(key), current) && write(K_SESSION, key);
+      if (!ok) {
+        current = null;
+        throw new Error("This browser is not letting the app save anything, so signing in would not stick. Turn off private browsing, or allow site data for this page.");
+      }
+      api.emit();
+      return { user: current, isNew };
     },
 
     resume() {
@@ -1305,6 +1632,7 @@ const Store = (function () {
 
     async changePassword(oldPass, newPass) {
       if (!current) throw new Error("Not logged in.");
+      if (current.provider === "google") throw new Error("You sign in with Google, so there is no password here to change.");
       const key = current.username.toLowerCase();
       const accounts = read(K_ACCOUNTS, {});
       const acc = accounts[key];
@@ -1324,9 +1652,14 @@ const Store = (function () {
     /* ----- user document ----- */
     get: () => current,
     save() {
-      if (!current) return;
-      write(K_USER(current.username.toLowerCase()), current);
+      if (!current) return true;
+      const ok = write(K_USER(storageKey(current)), current);
       api.emit();
+      if (!ok && !api._warned) {
+        api._warned = true;
+        if (typeof UI !== "undefined" && UI.toast) UI.toast("This browser is blocking saves — your changes will not survive a refresh.");
+      }
+      return ok;
     },
     /* mutate + persist in one step */
     update(fn) {
@@ -1337,7 +1670,7 @@ const Store = (function () {
 
     deleteAccount() {
       if (!current) return;
-      const key = current.username.toLowerCase();
+      const key = storageKey(current);
       const accounts = read(K_ACCOUNTS, {});
       delete accounts[key];
       write(K_ACCOUNTS, accounts);
@@ -1394,7 +1727,9 @@ const UI = (function () {
   const num = (n, d) => (Math.round((Number(n) || 0) * Math.pow(10, d || 0)) / Math.pow(10, d || 0)).toLocaleString("en-IN");
 
   const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const MONTHS_LONG = ["January","February","March","April","May","June","July","August","September","October","November","December"];
   const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const weekdayLong = (iso) => DAYS[new Date(String(iso).slice(0, 10) + "T00:00:00").getDay()];
 
   function prettyDate(iso) {
     if (!iso) return "";
@@ -1435,6 +1770,45 @@ const UI = (function () {
     const hh = h % 12 === 0 ? 12 : h % 12;
     return `${hh}:${String(m).padStart(2, "0")} ${ap}`;
   };
+
+
+  /* ---------- icons ----------
+     Inline SVG, stroked in currentColor, so they inherit text colour
+     and stay crisp in both themes. */
+  const PATHS = {
+    home:      '<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-6h5v6"/>',
+    planner:   '<rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M8 3v3M16 3v3M3 9.5h18"/><path d="m8.5 14.5 2.2 2.2 4.3-4.4"/>',
+    goals:     '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/>',
+    food:      '<path d="M6 3v8a2.5 2.5 0 0 0 5 0V3"/><path d="M8.5 11v10"/><path d="M17.5 3c-1.7 1.3-2.5 3.3-2.5 5.5 0 1.9.8 3 2.5 3.2V21"/>',
+    exercise:  '<path d="M4 12h2.5"/><path d="M17.5 12H20"/><rect x="6.5" y="8" width="3" height="8" rx="1"/><rect x="14.5" y="8" width="3" height="8" rx="1"/><path d="M9.5 12h5"/>',
+    finance:   '<rect x="2.8" y="6" width="18.4" height="13" rx="3"/><path d="M2.8 10.5h18.4"/><path d="M16.5 15h2"/>',
+    personal:  '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.2-3.9 4-5.8 7.5-5.8s6.3 1.9 7.5 5.8"/>',
+    plus:      '<path d="M12 5.5v13M5.5 12h13"/>',
+    check:     '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    pencil:    '<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3Z"/><path d="M14.5 6.5 17.5 9.5"/>',
+    close:     '<path d="M6 6l12 12M18 6 6 18"/>',
+    refresh:   '<path d="M20 11a8 8 0 1 0-.8 4.5"/><path d="M20 5v6h-6"/>',
+    chevronLeft:  '<path d="m14.5 5-7 7 7 7"/>',
+    chevronRight: '<path d="m9.5 5 7 7-7 7"/>',
+    lock:      '<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+    camera:    '<path d="M4 8.5h3l1.5-2.5h7L17 8.5h3a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18v-8A1.5 1.5 0 0 1 4 8.5Z"/><circle cx="12" cy="13.5" r="3.5"/>',
+    theme:     '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" stroke="none"/>',
+    logout:    '<path d="M14.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6.5a2 2 0 0 0 2-2v-2.5"/><path d="M9.5 12H21"/><path d="m17.5 8.5 3.5 3.5-3.5 3.5"/>',
+    download:  '<path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4.5 19.5h15"/>',
+    trash:     '<path d="M4.5 7h15"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M6.5 7 7.5 20h9L17.5 7"/>',
+    flame:     '<path d="M12 3s5 4 5 8.5a5 5 0 0 1-10 0C7 9 9 7 9 7s0 2.5 1.5 2.5S12 6 12 3Z"/>',
+    quote:     '<path d="M9 7c-2.5 1-4 3.2-4 6.2V17h5v-5H7c0-2 .8-3.3 2-4Z" fill="currentColor" stroke="none"/><path d="M18 7c-2.5 1-4 3.2-4 6.2V17h5v-5h-3c0-2 .8-3.3 2-4Z" fill="currentColor" stroke="none"/>',
+    sparkle:   '<path d="M12 4.5 13.6 9l4.4 1.6-4.4 1.6L12 16.7l-1.6-4.5L6 10.6 10.4 9 12 4.5Z"/>',
+    calendar:  '<rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M8 3v3M16 3v3M3 9.5h18"/>'
+  };
+
+  function icon(name, size) {
+    const d = PATHS[name];
+    if (!d) return "";
+    return `<svg class="ico" viewBox="0 0 24 24" width="${size || 18}" height="${size || 18}" fill="none"
+      stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
+      aria-hidden="true" focusable="false">${d}</svg>`;
+  }
 
   /* ---------- toast ---------- */
   function toast(msg) {
@@ -1568,7 +1942,8 @@ const UI = (function () {
   const priTag = (p) => `<span class="tag tag-${esc(p)}">${esc(p)}</span>`;
 
   return { $, $$, esc, el, money, num, prettyDate, longToday, daysBetween, countdown, timeLabel,
-           toast, modal, confirm, insightBlock, priTag, MONTHS, DAYS };
+           toast, modal, confirm, insightBlock, priTag, icon, weekdayLong,
+           MONTHS, MONTHS_LONG, DAYS };
 })();
 
 /* ============================================================
@@ -1748,41 +2123,77 @@ const Engine = (function () {
     };
   }
 
-  /* tasks that belong on today's screen:
-     - auto tasks generated for today
-     - manual tasks that are still open (they carry over until ticked)
-     - manual tasks ticked today (so the progress bar counts them) */
-  function tasksForToday(user, dateISO) {
+  /* What belongs on a given day's screen.
+     Today carries every open task forward; other days show only what
+     was planned for them, so looking back shows what actually happened. */
+  function tasksForDate(user, dateISO) {
     const date = dateISO || todayISO();
+    const isToday = date === todayISO();
     return user.tasks.filter(t => {
       if (t.auto) return t.date === date;
-      if (!t.done) return true;
-      return (t.doneAt || "").slice(0, 10) === date;
+      if (isToday) return !t.done || (t.doneAt || "").slice(0, 10) === date;
+      return t.deadline === date || (t.doneAt || "").slice(0, 10) === date;
     });
   }
+  const tasksForToday = tasksForDate;
 
   function progress(user, dateISO) {
-    const list = tasksForToday(user, dateISO);
+    const list = tasksForDate(user, dateISO);
     const done = list.filter(t => t.done).length;
     return { done, total: list.length, pct: list.length ? Math.round((done / list.length) * 100) : 0 };
   }
 
-  /* fresh plan for the day — manual tasks are never touched */
+  /* One entry per day that has anything on it — what the calendar draws. */
+  function calendarMonth(user, year, month) {
+    const first = new Date(year, month, 1);
+    const days = new Date(year, month + 1, 0).getDate();
+    const cells = [];
+    for (let i = 0; i < first.getDay(); i++) cells.push(null);       // lead-in blanks
+    for (let d = 1; d <= days; d++) {
+      const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const p = progress(user, iso);
+      const goals = user.goals.filter(g => !g.done && g.due === iso).length;
+      cells.push({ day: d, iso, total: p.total, done: p.done, pct: p.pct, goals,
+                   today: iso === todayISO(), past: iso < todayISO() });
+    }
+    return cells;
+  }
+
+  /* Fresh plan for the day. Past days are kept so the calendar has a
+     history to show; only very old ones are pruned. Manual tasks are
+     never touched. */
+  const KEEP_DAYS = 120;
+
+  function pruneOldDays(user) {
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - KEEP_DAYS);
+    const limit = todayISO(cutoff);
+    user.tasks = user.tasks.filter(t => !(t.auto && t.date < limit));
+  }
+
   function ensureTodayPlan(user) {
     const date = todayISO();
     if (user.meta.lastPlanDate === date) return false;
-    user.tasks = user.tasks.filter(t => !(t.auto && t.date !== date));   // drop old auto days
-    const already = user.tasks.some(t => t.auto && t.date === date);
-    if (!already) user.tasks = user.tasks.concat(generatePlan(user, date));
+    ensurePlanFor(user, date);
     user.meta.lastPlanDate = date;
+    pruneOldDays(user);
     return true;
   }
 
-  function regeneratePlan(user) {
-    const date = todayISO();
+  /* Build a day on demand — used when the calendar lands on a day that
+     was never opened. Past days are left as they were. */
+  function ensurePlanFor(user, date) {
+    if (date < todayISO()) return false;
+    if (user.tasks.some(t => t.auto && t.date === date)) return false;
+    user.tasks = user.tasks.concat(generatePlan(user, date));
+    return true;
+  }
+
+  function regeneratePlan(user, dateISO) {
+    const date = dateISO || todayISO();
     user.tasks = user.tasks.filter(t => !(t.auto && t.date === date));
     user.tasks = user.tasks.concat(generatePlan(user, date));
-    user.meta.lastPlanDate = date;
+    if (date === todayISO()) user.meta.lastPlanDate = date;
   }
 
   /* ============================================================
@@ -2319,8 +2730,8 @@ const Engine = (function () {
   }
 
   return {
-    matchTracks, trackById, bodyGoalFrom, generatePlan, makeTask, tasksForToday, progress,
-    ensureTodayPlan, regeneratePlan, targets, bmi, parseFood, parseExercise,
+    matchTracks, trackById, bodyGoalFrom, generatePlan, makeTask, tasksForToday, tasksForDate,
+    progress, calendarMonth, ensureTodayPlan, ensurePlanFor, regeneratePlan, pruneOldDays, targets, bmi, parseFood, parseExercise,
     suggestMeals, suggestWorkouts, randomQuote, budget, modelById, insights, doneStreak, weekAgo,
     busyBlock, toHHMM, toMin
   };
@@ -2526,6 +2937,99 @@ const Barcode = (function () {
 })();
 
 /* ============================================================
+   GOOGLE SIGN-IN
+   Signing in with Google replaces the password, not the storage:
+   the data still lives in this browser. What it buys you is not
+   having to remember a password, and being recognised straight
+   away on every later visit.
+   ============================================================ */
+const GoogleAuth = (function () {
+
+  const SRC = "https://accounts.google.com/gsi/client";
+  let loading = null;
+
+  /* `const CONFIG` in a classic script is a lexical global, not a
+     property of window — so it has to be reached by name. */
+  const configured = () =>
+    typeof CONFIG !== "undefined" && !!(CONFIG.googleClientId && CONFIG.googleClientId.trim());
+
+  function loadScript() {
+    if (loading) return loading;
+    loading = new Promise((resolve) => {
+      if (window.google && google.accounts && google.accounts.id) return resolve(true);
+      const s = document.createElement("script");
+      s.src = SRC;
+      s.async = true;
+      s.defer = true;
+      s.onload = () => resolve(!!(window.google && google.accounts && google.accounts.id));
+      s.onerror = () => resolve(false);
+      document.head.appendChild(s);
+      setTimeout(() => resolve(!!(window.google && google.accounts && google.accounts.id)), 8000);
+    });
+    return loading;
+  }
+
+  /* The credential is a JWT. With no server there is nobody to verify
+     the signature for us, so this is identity for convenience only —
+     it is not a security boundary, and the data never leaves the
+     browser regardless. */
+  function readIdentity(jwt) {
+    try {
+      const body = jwt.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+      const json = decodeURIComponent(atob(body).split("").map(
+        c => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)).join(""));
+      const claims = JSON.parse(json);
+      if (!claims.email) return null;
+      return {
+        email: String(claims.email).toLowerCase(),
+        name: claims.name || claims.given_name || "",
+        picture: claims.picture || ""
+      };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /* Renders Google's own button into `mount`. onSignedIn gets the identity. */
+  async function mountButton(mount, onSignedIn, onError) {
+    if (!configured()) return false;
+    const ready = await loadScript();
+    if (!ready) {
+      if (onError) onError("Google sign-in could not load. Check your connection, or use a username and password.");
+      return false;
+    }
+    try {
+      google.accounts.id.initialize({
+        client_id: CONFIG.googleClientId.trim(),
+        callback: (res) => {
+          const who = res && res.credential ? readIdentity(res.credential) : null;
+          if (!who) { if (onError) onError("Google did not return an account. Try again."); return; }
+          onSignedIn(who);
+        },
+        auto_select: true,               // returning users are recognised without a click
+        cancel_on_tap_outside: false
+      });
+      google.accounts.id.renderButton(mount, {
+        theme: document.documentElement.getAttribute("data-theme") === "dark" ? "filled_black" : "outline",
+        size: "large", shape: "pill", text: "continue_with", width: 280, logo_alignment: "center"
+      });
+      google.accounts.id.prompt();       // One Tap for people already signed in to Google
+      return true;
+    } catch (e) {
+      if (onError) onError("Google sign-in is not configured correctly for this address.");
+      return false;
+    }
+  }
+
+  function signOut() {
+    try { if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); }
+    catch (e) { /* nothing to disable */ }
+  }
+
+  return { configured, mountButton, signOut, readIdentity };
+})();
+
+/* ============================================================
    AUTH — login, signup, and the onboarding questionnaire
    ============================================================ */
 const Auth = (function () {
@@ -2546,7 +3050,28 @@ const Auth = (function () {
     $("#signup-msg").textContent = "";
   }
 
+  /* Google sits above the password form. If no client ID is configured
+     the whole block stays hidden and nothing about it is mentioned. */
+  async function bindGoogle(onReady) {
+    if (!GoogleAuth.configured()) return;
+    const mount = $("#google-btn");
+    const msg = $("#google-msg");
+    const shown = await GoogleAuth.mountButton(mount,
+      (identity) => {
+        msg.textContent = "";
+        try {
+          const { user } = Store.loginWithGoogle(identity);
+          onReady(user);
+        } catch (err) {
+          msg.textContent = err.message;
+        }
+      },
+      (error) => { msg.textContent = error; });
+    if (shown) $("#auth-divider").classList.remove("is-hidden");
+  }
+
   function bindAuth(onReady) {
+    bindGoogle(onReady);
     $$("#auth-seg .seg-btn").forEach(b => b.onclick = () => switchTo(b.dataset.auth));
     $$("[data-auth-switch]").forEach(b => b.onclick = () => switchTo(b.dataset.authSwitch));
 
@@ -2891,7 +3416,7 @@ const ViewHome = (function () {
         <div class="card quote-card" id="quote-card">
           <p class="quote-text">“<span id="quote-text">${esc(q.text)}</span>”</p>
           <p class="quote-by">— <span id="quote-by">${esc(q.by)}</span></p>
-          <button class="btn btn-sm" id="btn-quote" style="margin-top:14px">↻ New quote</button>
+          <button class="btn btn-sm" id="btn-quote" style="margin-top:16px">${UI.icon("refresh", 15)} New quote</button>
         </div>
       </div>
 
@@ -2935,7 +3460,7 @@ const ViewHome = (function () {
   function taskRow(t) {
     const late = t.deadline && UI.daysBetween(t.deadline) < 0;
     return `<div class="task" data-task="${t.id}">
-      <button class="tick" data-tick="${t.id}" aria-label="Mark done">✓</button>
+      <button class="tick" data-tick="${t.id}" aria-label="Mark done">${UI.icon("check", 13)}</button>
       <div class="task-main">
         <div class="task-title">${esc(t.title)}</div>
         <div class="task-meta">
@@ -2993,44 +3518,59 @@ const ViewHome = (function () {
 })();
 
 /* ============================================================
-   PLANNER — the generated day plus anything you add yourself
-   Every task is editable, tickable and deletable.
+   PLANNER — a month calendar, and the plan for whichever day is
+   selected. Every task is editable, tickable and deletable.
    ============================================================ */
 const ViewPlanner = (function () {
   const { $, $$, esc } = UI;
 
+  let selected = null;              // ISO date being viewed
+  let cursor = null;                // {y, m} month the calendar is showing
+
+  function today() { return Store.todayISO(); }
+  function ensureState() {
+    if (!selected) selected = today();
+    if (!cursor) { const d = new Date(selected + "T00:00:00"); cursor = { y: d.getFullYear(), m: d.getMonth() }; }
+  }
+
   function render(user) {
-    const p = Engine.progress(user);
-    const list = Engine.tasksForToday(user);
+    ensureState();
+    const p = Engine.progress(user, selected);
+    const list = Engine.tasksForDate(user, selected);
     const open = list.filter(t => !t.done).sort(byTime);
     const done = list.filter(t => t.done).sort(byTime);
-    const tracks = (user.profile.tracks || []).map(Engine.trackById).filter(Boolean);
     const busy = Engine.busyBlock(user.profile);
+    const isToday = selected === today();
+    const isPast = selected < today();
 
     return `
     <div class="stack">
+      ${calendarCard(user)}
+
       <div class="card">
         <div class="card-head">
           <div>
-            <h3>${UI.longToday()}</h3>
-            <p class="card-sub">${p.done}/${p.total} done${tracks.length ? " · built around " + tracks.map(t => esc(t.label.toLowerCase())).join(", ") : ""}</p>
+            <h3>${isToday ? "Today" : UI.weekdayLong(selected)}</h3>
+            <p class="card-sub">${UI.prettyDate(selected)} · ${p.done}/${p.total} done</p>
           </div>
           <div class="row" style="flex:0 0 auto">
-            <button class="btn btn-primary btn-sm" id="btn-add-task">+ New task</button>
-            <button class="btn btn-sm" id="btn-regen" title="Rebuild the generated part of today">↻ Rebuild day</button>
+            <button class="btn btn-primary btn-sm" id="btn-add-task">${UI.icon("plus")} New task</button>
+            ${isPast ? "" : `<button class="btn btn-sm" id="btn-regen" title="Rebuild the generated part of this day">${UI.icon("refresh")} Rebuild</button>`}
           </div>
         </div>
         <div class="bigbar"><span style="width:${p.pct}%"></span></div>
-        ${busy ? `<p class="card-sub" style="margin-top:10px">Blocked out: ${esc(busy.title)}, ${UI.timeLabel(Engine.toHHMM(busy.start))} – ${UI.timeLabel(Engine.toHHMM(busy.end))}</p>` : ""}
+        ${busy && !isPast ? `<p class="card-sub" style="margin-top:10px">${UI.icon("lock")} ${esc(busy.title)}, ${UI.timeLabel(Engine.toHHMM(busy.start))} – ${UI.timeLabel(Engine.toHHMM(busy.end))}</p>` : ""}
       </div>
 
       <div class="card">
-        <div class="card-head"><div><h3>To do</h3><p class="card-sub">Tap the circle to tick a task off</p></div></div>
-        ${open.length ? open.map(row).join("") : `<p class="empty">Nothing left for today.<br>Add a task or enjoy the gap.</p>`}
+        <div class="card-head"><div><h3>${isPast ? "What was planned" : "To do"}</h3>
+          <p class="card-sub">${isPast ? "A day that has already gone" : "Tap the circle to tick a task off"}</p></div></div>
+        ${open.length ? open.map(row).join("")
+          : `<p class="empty">${isPast ? "Nothing was left open on this day." : "Nothing left here.<br>Add a task, or enjoy the gap."}</p>`}
       </div>
 
       ${done.length ? `<div class="card">
-        <div class="card-head"><div><h3>Done today</h3><p class="card-sub">${done.length} finished</p></div></div>
+        <div class="card-head"><div><h3>Done</h3><p class="card-sub">${done.length} finished</p></div></div>
         ${done.map(row).join("")}
       </div>` : ""}
 
@@ -3042,13 +3582,48 @@ const ViewPlanner = (function () {
     </div>`;
   }
 
+  /* ---------- the calendar ---------- */
+  function calendarCard(user) {
+    const cells = Engine.calendarMonth(user, cursor.y, cursor.m);
+    const label = `${UI.MONTHS_LONG[cursor.m]} ${cursor.y}`;
+    return `
+    <div class="card">
+      <div class="card-head" style="margin-bottom:10px">
+        <div><h3>${esc(label)}</h3></div>
+        <div class="cal-nav">
+          <button class="icon-btn" id="cal-prev" aria-label="Previous month">${UI.icon("chevronLeft")}</button>
+          <button class="btn btn-sm" id="cal-today">Today</button>
+          <button class="icon-btn" id="cal-next" aria-label="Next month">${UI.icon("chevronRight")}</button>
+        </div>
+      </div>
+      <div class="cal-grid cal-head">
+        ${["S","M","T","W","T","F","S"].map(d => `<div class="cal-dow">${d}</div>`).join("")}
+      </div>
+      <div class="cal-grid" id="cal-grid">
+        ${cells.map(c => c ? cellHTML(c) : `<div class="cal-cell is-blank"></div>`).join("")}
+      </div>
+    </div>`;
+  }
+
+  function cellHTML(c) {
+    const state = c.total === 0 ? "" : c.pct === 100 ? "is-full" : c.done > 0 ? "is-part" : "is-open";
+    return `<button class="cal-cell ${state} ${c.today ? "is-today" : ""} ${c.iso === selected ? "is-sel" : ""} ${c.past ? "is-past" : ""}"
+              data-day="${c.iso}" aria-label="${c.iso}, ${c.done} of ${c.total} done">
+      <span class="cal-num">${c.day}</span>
+      <span class="cal-marks">
+        ${c.total ? `<span class="cal-ring" style="--pct:${c.pct}"></span>` : `<span class="cal-dot-empty"></span>`}
+        ${c.goals ? `<span class="cal-goal" title="${c.goals} goal deadline"></span>` : ""}
+      </span>
+    </button>`;
+  }
+
   const byTime = (a, b) => String(a.time || "99:99").localeCompare(String(b.time || "99:99"));
 
   function row(t) {
     const days = t.deadline ? UI.daysBetween(t.deadline) : null;
     const late = days !== null && days < 0 && !t.done;
     return `<div class="task ${t.done ? "is-done" : ""}">
-      <button class="tick ${t.done ? "is-done" : ""}" data-tick="${t.id}" aria-label="Toggle done">✓</button>
+      <button class="tick ${t.done ? "is-done" : ""}" data-tick="${t.id}" aria-label="Toggle done">${UI.icon("check")}</button>
       <div class="task-main">
         <div class="task-title">${esc(t.title)}</div>
         <div class="task-meta">
@@ -3056,12 +3631,12 @@ const ViewPlanner = (function () {
           ${UI.priTag(t.priority)}
           ${t.deadline && !(t.auto && days === 0)
             ? `<span class="tag ${late ? "tag-late" : ""}">${late ? `${Math.abs(days)}d overdue` : days === 0 ? "due today" : `${days}d left`}</span>` : ""}
-          ${t.auto ? `<span class="tag tag-auto">auto</span>` : ""}
+          ${t.auto ? "" : `<span class="tag tag-mine">yours</span>`}
         </div>
       </div>
       <div class="task-actions">
-        <button class="icon-btn" data-edit="${t.id}" title="Edit">✎</button>
-        <button class="icon-btn del" data-del="${t.id}" title="Delete">✕</button>
+        <button class="icon-btn" data-edit="${t.id}" title="Edit">${UI.icon("pencil")}</button>
+        <button class="icon-btn del" data-del="${t.id}" title="Delete">${UI.icon("close")}</button>
       </div>
     </div>`;
   }
@@ -3073,7 +3648,7 @@ const ViewPlanner = (function () {
       { key: "title", label: "What do you have to do?", value: existing ? existing.title : "", required: true, placeholder: "e.g. Finish the assignment" },
       { key: "priority", label: "Priority", type: "chips", value: existing ? existing.priority : "medium",
         options: [{ value: "high", label: "High" }, { value: "medium", label: "Medium" }, { value: "low", label: "Low" }] },
-      { key: "deadline", label: "Deadline", type: "date", value: existing ? existing.deadline : Store.todayISO(), required: true,
+      { key: "deadline", label: "Deadline", type: "date", value: existing ? existing.deadline : selected, required: true,
         help: "It stays on your list until you tick it done." },
       { key: "time", label: "Time of day (optional)", type: "time", value: existing ? existing.time : "" }
     ], { okText: isNew ? "Add task" : "Save changes" });
@@ -3083,7 +3658,7 @@ const ViewPlanner = (function () {
       if (isNew) {
         u.tasks.push({
           id: Store.uid(), title: vals.title, priority: vals.priority || "medium",
-          deadline: vals.deadline, date: Store.todayISO(), time: vals.time || "", endTime: "",
+          deadline: vals.deadline, date: vals.deadline, time: vals.time || "", endTime: "",
           minutes: 30, tag: "personal", auto: false, done: false, doneAt: null,
           createdAt: new Date().toISOString()
         });
@@ -3097,14 +3672,31 @@ const ViewPlanner = (function () {
   }
 
   function mount(user) {
+    /* calendar */
+    $("#cal-prev").onclick = () => { cursor.m--; if (cursor.m < 0) { cursor.m = 11; cursor.y--; } App.refresh(); };
+    $("#cal-next").onclick = () => { cursor.m++; if (cursor.m > 11) { cursor.m = 0; cursor.y++; } App.refresh(); };
+    $("#cal-today").onclick = () => {
+      selected = today();
+      const d = new Date();
+      cursor = { y: d.getFullYear(), m: d.getMonth() };
+      App.refresh();
+    };
+    $$("[data-day]").forEach(b => b.onclick = () => {
+      selected = b.dataset.day;
+      /* a future day the user has never opened gets built on the spot */
+      if (selected > today()) Store.update(u => { Engine.ensurePlanFor(u, selected); });
+      App.refresh();
+    });
+
     $("#btn-add-task").onclick = () => taskDialog(null);
 
-    $("#btn-regen").onclick = async () => {
-      const ok = await UI.confirm("Rebuild today's plan?",
-        "The generated tasks for today will be replaced with a fresh set from your profile and your 5-year answer. Tasks you added yourself are kept.",
+    const regen = $("#btn-regen");
+    if (regen) regen.onclick = async () => {
+      const ok = await UI.confirm("Rebuild this day?",
+        "The generated tasks for this day will be replaced with a fresh set from your profile and your 5-year answer. Tasks you added yourself are kept.",
         "Rebuild");
       if (!ok) return;
-      Store.update(u => Engine.regeneratePlan(u));
+      Store.update(u => Engine.regeneratePlan(u, selected));
       UI.toast("Day rebuilt");
       App.refresh();
     };
@@ -3135,7 +3727,7 @@ const ViewPlanner = (function () {
     });
   }
 
-  return { render, mount };
+  return { render, mount, goToToday: () => { selected = today(); cursor = null; } };
 })();
 
 /* ============================================================
@@ -3156,7 +3748,7 @@ const ViewGoals = (function () {
       <div class="card">
         <div class="card-head">
           <div><h3>Your goals</h3><p class="card-sub">${open.length} running · ${done.length} finished</p></div>
-          <button class="btn btn-primary btn-sm" id="btn-add-goal">+ New goal</button>
+          <button class="btn btn-primary btn-sm" id="btn-add-goal">${UI.icon("plus", 15)} New goal</button>
         </div>
         ${open.length ? "" : `<p class="empty">No goals yet.<br>Add one for the week, one for the month and one for the year.</p>`}
         ${groups.map(([scope, label]) => {
@@ -3173,10 +3765,10 @@ const ViewGoals = (function () {
         <div class="card-head"><div><h3>Finished</h3><p class="card-sub">Proof it works</p></div></div>
         ${done.slice().reverse().slice(0, 10).map(g => `
           <div class="task is-done">
-            <button class="tick is-done" data-undo="${g.id}" title="Reopen">✓</button>
+            <button class="tick is-done" data-undo="${g.id}" title="Reopen">${UI.icon("check", 13)}</button>
             <div class="task-main"><div class="task-title">${esc(g.title)}</div>
             <div class="task-meta"><span class="tag">${esc(g.scope)}</span><span class="tag">done ${UI.prettyDate(g.doneAt || g.due)}</span></div></div>
-            <div class="task-actions"><button class="icon-btn del" data-del="${g.id}">✕</button></div>
+            <div class="task-actions"><button class="icon-btn del" data-del="${g.id}" title="Delete">${UI.icon("trash", 16)}</button></div>
           </div>`).join("")}
       </div>` : ""}
 
@@ -3207,9 +3799,9 @@ const ViewGoals = (function () {
       <div style="display:flex;align-items:center;gap:12px;margin-top:10px">
         <input type="range" min="0" max="100" step="5" value="${pct}" data-prog="${g.id}" style="flex:1;accent-color:var(--accent)">
         <span class="kcal mono" style="width:42px;text-align:right">${pct}%</span>
-        <button class="icon-btn" data-edit="${g.id}" title="Edit">✎</button>
-        <button class="icon-btn" data-done="${g.id}" title="Mark done">✓</button>
-        <button class="icon-btn del" data-del="${g.id}" title="Delete">✕</button>
+        <button class="icon-btn" data-edit="${g.id}" title="Edit">${UI.icon("pencil", 16)}</button>
+        <button class="icon-btn" data-done="${g.id}" title="Mark done">${UI.icon("check", 16)}</button>
+        <button class="icon-btn del" data-del="${g.id}" title="Delete">${UI.icon("trash", 16)}</button>
       </div>
     </div>`;
   }
@@ -3364,7 +3956,7 @@ const ViewFood = (function () {
               <button class="btn btn-sm" data-eat="${esc(s.name)}" data-kcal="${s.kcal}">Log</button>
             </div>
           </div>`).join("")}
-        <button class="btn btn-sm" id="btn-more-food" style="margin-top:14px">↻ Show me different options</button>
+        <button class="btn btn-sm" id="btn-more-food" style="margin-top:16px">${UI.icon("refresh", 15)} Show me different options</button>
       </div>
 
       <div class="card">
@@ -3374,7 +3966,7 @@ const ViewFood = (function () {
         </div>
         <input type="text" id="bc-input" inputmode="numeric" placeholder="8901396602088" style="margin-bottom:10px">
         <div class="row">
-          ${Barcode.canScan() ? `<button class="btn btn-primary" id="btn-scan" style="flex:1 1 auto">📷 Scan</button>` : ""}
+          ${Barcode.canScan() ? `<button class="btn btn-primary" id="btn-scan" style="flex:1 1 auto">${UI.icon("camera", 16)} Scan</button>` : ""}
           <button class="btn" id="btn-bc-lookup" style="flex:1 1 auto">Look up</button>
         </div>
         ${Barcode.canScan() ? "" : `<p class="log-sub" style="margin-top:8px">This browser cannot use the camera for barcodes — typing the number works the same.</p>`}
@@ -3406,7 +3998,7 @@ const ViewFood = (function () {
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex:0 0 auto">
               <span class="kcal">${UI.num(l.kcal)} kcal</span>
-              <button class="icon-btn del" data-dellog="${l.id}">✕</button>
+              <button class="icon-btn del" data-dellog="${l.id}" title="Remove">${UI.icon("close", 15)}</button>
             </div>
           </div>`).join("") : `<p class="empty">Nothing logged today.</p>`}
       </div>
@@ -3649,7 +4241,7 @@ const ViewExercise = (function () {
               <button class="btn btn-sm" data-did="${esc(w.name)}" data-min="${w.minutes}" data-kcal="${w.kcal}">Log</button>
             </div>
           </div>`).join("")}
-        <button class="btn btn-sm" id="btn-more-ex" style="margin-top:14px">↻ Show me different options</button>
+        <button class="btn btn-sm" id="btn-more-ex" style="margin-top:16px">${UI.icon("refresh", 15)} Show me different options</button>
       </div>
 
       <div class="card">
@@ -3674,7 +4266,7 @@ const ViewExercise = (function () {
             <div style="min-width:0"><div>${esc(l.title)}</div><div class="log-sub">${l.minutes} min</div></div>
             <div style="display:flex;align-items:center;gap:6px;flex:0 0 auto">
               <span class="kcal">${UI.num(l.kcal)} kcal</span>
-              <button class="icon-btn del" data-dellog="${l.id}">✕</button>
+              <button class="icon-btn del" data-dellog="${l.id}" title="Remove">${UI.icon("close", 15)}</button>
             </div>
           </div>`).join("") : `<p class="empty">Nothing logged today.</p>`}
       </div>
@@ -3823,7 +4415,7 @@ const ViewFinance = (function () {
           </div>
           <div class="row" style="margin-top:16px">
             <button class="btn ${f.locked ? "" : "btn-primary"} btn-sm" id="btn-lock" style="flex:0 0 auto">
-              ${f.locked ? "🔓 Unlock and change" : "🔒 Apply and lock this split"}</button>
+              ${UI.icon("lock", 15)} ${f.locked ? "Unlock and change" : "Apply and lock this split"}</button>
           </div>` : `<p class="empty">Enter your income and pick a model to see the split.</p>`}
       </div>
 
@@ -3831,7 +4423,7 @@ const ViewFinance = (function () {
       <div class="card">
         <div class="card-head">
           <div><h3>This month</h3><p class="card-sub">${UI.MONTHS[new Date().getMonth()]} · spent ${money(b.totalSpent, b.cur)} of ${money(b.income, b.cur)}</p></div>
-          <button class="btn btn-primary btn-sm" id="btn-add-exp">+ Add expense</button>
+          <button class="btn btn-primary btn-sm" id="btn-add-exp">${UI.icon("plus", 15)} Add expense</button>
         </div>
         ${b.buckets.map(bu => `
           <div class="bucket">
@@ -3862,7 +4454,7 @@ const ViewFinance = (function () {
             </span>
             <span style="display:flex;align-items:center;gap:6px;flex:0 0 auto">
               <span class="mono">${money(e.amount, b.cur)}</span>
-              <button class="icon-btn del" data-delexp="${e.id}">✕</button>
+              <button class="icon-btn del" data-delexp="${e.id}" title="Remove">${UI.icon("close", 15)}</button>
             </span>
           </div>`).join("") : `<p class="empty">No expenses logged this month.</p>`}
       </div>` : ""}
@@ -4074,8 +4666,8 @@ const ViewPersonal = (function () {
         <div class="card-head"><div><h3>Account</h3><p class="card-sub">Signed in as ${esc(user.username)}</p></div></div>
         <div class="row">
           <button class="btn btn-sm" id="btn-chpass" style="flex:0 0 auto">Change password</button>
-          <button class="btn btn-sm" id="btn-export" style="flex:0 0 auto">Download my data</button>
-          <button class="btn btn-sm btn-danger" id="btn-wipe" style="flex:0 0 auto">Delete account</button>
+          <button class="btn btn-sm" id="btn-export" style="flex:0 0 auto">${UI.icon("download", 15)} Download my data</button>
+          <button class="btn btn-sm btn-danger" id="btn-wipe" style="flex:0 0 auto">${UI.icon("trash", 15)} Delete account</button>
         </div>
         <p class="card-sub" style="margin-top:14px">Your data is stored in this browser only. Clearing site data removes it, so download a copy if it matters to you.</p>
       </div>
@@ -4232,13 +4824,13 @@ const App = (function () {
   const { $, $$ } = UI;
 
   const TABS = [
-    { id: "home",     label: "Home",     icon: "◍", sub: "Where everything stands today",   view: () => ViewHome },
-    { id: "planner",  label: "Planner",  icon: "☑", sub: "Your day, built from your plans", view: () => ViewPlanner },
-    { id: "goals",    label: "Goals",    icon: "◎", sub: "Deadlines and countdowns",        view: () => ViewGoals },
-    { id: "food",     label: "Food",     icon: "🍽", sub: "What to eat and what it costs you", view: () => ViewFood },
-    { id: "exercise", label: "Exercise", icon: "🏃", sub: "Move, and know what it burned",  view: () => ViewExercise },
-    { id: "finance",  label: "Finance",  icon: "₹",  sub: "Income, split, and where it goes", view: () => ViewFinance },
-    { id: "personal", label: "Personal", icon: "☺", sub: "You, your vision and your account", view: () => ViewPersonal }
+    { id: "home",     label: "Home",     sub: "Where everything stands today",     view: () => ViewHome },
+    { id: "planner",  label: "Planner",  sub: "Your days, built from your plans",   view: () => ViewPlanner },
+    { id: "goals",    label: "Goals",    sub: "Deadlines and countdowns",           view: () => ViewGoals },
+    { id: "food",     label: "Food",     sub: "What to eat and what it costs you",  view: () => ViewFood },
+    { id: "exercise", label: "Exercise", sub: "Move, and know what it burned",      view: () => ViewExercise },
+    { id: "finance",  label: "Finance",  sub: "Income, split, and where it goes",   view: () => ViewFinance },
+    { id: "personal", label: "Personal", sub: "You, your vision and your account",  view: () => ViewPersonal }
   ];
 
   let currentTab = "home";
@@ -4247,10 +4839,10 @@ const App = (function () {
   function buildNav() {
     $("#side-nav").innerHTML = TABS.map(t =>
       `<button class="nav-item ${t.id === currentTab ? "is-active" : ""}" data-tab="${t.id}">
-         <span class="nav-ico">${t.icon}</span><span>${t.label}</span></button>`).join("");
+         <span class="nav-ico">${UI.icon(t.id)}</span><span>${t.label}</span></button>`).join("");
     $("#tabbar").innerHTML = TABS.map(t =>
       `<button class="tab-item ${t.id === currentTab ? "is-active" : ""}" data-tab="${t.id}">
-         <span class="nav-ico">${t.icon}</span><span>${t.label}</span></button>`).join("");
+         <span class="nav-ico">${UI.icon(t.id, 21)}</span><span>${t.label}</span></button>`).join("");
     $$("[data-tab]").forEach(b => b.onclick = () => go(b.dataset.tab));
   }
 
@@ -4300,11 +4892,14 @@ const App = (function () {
   }
 
   function bindChrome() {
+    const logoutIco = $("#ico-logout");
+    if (logoutIco) logoutIco.innerHTML = UI.icon("logout", 16);
+
     const toggle = () => {
       Store.theme.toggle();
       const t = Store.theme.get();
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute("content", t === "dark" ? "#151513" : "#faf9f7");
+      if (meta) meta.setAttribute("content", t === "dark" ? "#0f1311" : "#f6f6f3");
     };
     $("#btn-theme").onclick = toggle;
     $("#btn-theme-m").onclick = toggle;
@@ -4313,6 +4908,7 @@ const App = (function () {
       const ok = await UI.confirm("Log out?", "Your data stays on this device. You will need your password to get back in.", "Log out");
       if (!ok) return;
       if (timer) clearInterval(timer);
+      if (typeof GoogleAuth !== "undefined") GoogleAuth.signOut();
       Store.logout();
       try { location.hash = ""; } catch (e) { /* embedded with no hash access */ }
       Auth.showAuth();
@@ -4340,10 +4936,23 @@ const App = (function () {
     });
   }
 
-  function start() {
+  /* Storage that cannot be written is the one failure the app must not
+     hide — it is why an account would disappear between visits. */
+  function warnAboutStorage(health) {
+    const bar = document.createElement("div");
+    bar.className = "storage-warning";
+    bar.innerHTML = `<strong>This browser is not letting the app save anything.</strong>
+      Your account and your data will disappear when you close the tab.
+      Turn off private browsing, or allow site data for this page, then reload.`;
+    document.body.insertBefore(bar, document.body.firstChild);
+  }
+
+  async function start() {
     document.documentElement.setAttribute("data-theme", Store.theme.get());
+    const health = await Store.boot();
     bindChrome();
     Auth.bindAuth(enterApp);
+    if (!health.durable) warnAboutStorage(health);
     const resumed = Store.resume();
     if (resumed) enterApp(resumed);
     else Auth.showAuth();

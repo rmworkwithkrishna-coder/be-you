@@ -7,6 +7,9 @@ const Store = (function () {
   const K_ACCOUNTS = "beyou.accounts";
   const K_SESSION  = "beyou.session";
   const K_USER     = u => "beyou.user." + u.toLowerCase();
+  /* a Google account lives under its email, prefixed so it cannot collide
+     with a username someone chose */
+  const storageKey = (doc) => (doc.provider === "google" ? "google:" + doc.email : doc.username).toLowerCase();
   const K_THEME    = "beyou.theme";
 
   /* ---------- tiny helpers ---------- */
@@ -15,9 +18,13 @@ const Store = (function () {
     const x = d ? new Date(d) : new Date();
     return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
   };
-  const read = (k, fb) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } };
-  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { console.warn("save failed", e); return false; } };
-  const drop = (k) => { try { localStorage.removeItem(k); } catch (e) { /* storage blocked */ } };
+  /* All persistence goes through Vault, which mirrors localStorage and
+     IndexedDB so losing one does not lose the account. */
+  const read = (k, fb) => {
+    try { const v = Vault.get(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; }
+  };
+  const write = (k, v) => Vault.set(k, JSON.stringify(v));
+  const drop = (k) => Vault.remove(k);
 
   /* ============================================================
      Pure-JS SHA-256 → HMAC → PBKDF2.
@@ -129,6 +136,8 @@ const Store = (function () {
   function blankUser(username) {
     return {
       username,
+      provider: "password",
+      email: "",
       createdAt: new Date().toISOString(),
       onboarded: false,
       profile: {
@@ -170,6 +179,10 @@ const Store = (function () {
     onChange(fn) { listeners.push(fn); },
     emit() { listeners.forEach(fn => fn(current)); },
 
+    /* ----- startup ----- */
+    async boot() { return Vault.boot(); },
+    health: () => Vault.health(),
+
     /* ----- accounts ----- */
     accounts: () => read(K_ACCOUNTS, {}),
     userExists: (u) => !!read(K_ACCOUNTS, {})[String(u || "").toLowerCase()],
@@ -188,12 +201,14 @@ const Store = (function () {
       const salt = randomSalt();
       const hash = toHex(await derive(password, salt, algo, iters));
 
-      accounts[key] = { username: u, salt: toHex(salt), hash, algo, iters, createdAt: new Date().toISOString() };
-      write(K_ACCOUNTS, accounts);
+      accounts[key] = { username: u, salt: toHex(salt), hash, algo, iters, provider: "password", createdAt: new Date().toISOString() };
 
       current = blankUser(u);
-      write(K_USER(key), current);
-      write(K_SESSION, key);
+      const saved = write(K_ACCOUNTS, accounts) && write(K_USER(key), current) && write(K_SESSION, key);
+      if (!saved) {
+        current = null;
+        throw new Error("This browser is not letting the app save anything, so the account would vanish. Turn off private browsing, or allow site data for this page, and try again.");
+      }
       api.emit();
       return current;
     },
@@ -209,6 +224,36 @@ const Store = (function () {
       write(K_SESSION, key);
       api.emit();
       return current;
+    },
+
+    /* Google accounts are keyed by email and carry no password. */
+    loginWithGoogle(identity) {
+      const key = "google:" + String(identity.email).toLowerCase();
+      const accounts = read(K_ACCOUNTS, {});
+      let acc = accounts[key];
+      const isNew = !acc;
+      if (isNew) {
+        acc = { username: identity.email, provider: "google", email: identity.email,
+                name: identity.name || "", picture: identity.picture || "",
+                createdAt: new Date().toISOString() };
+      } else {
+        acc.name = identity.name || acc.name;
+        acc.picture = identity.picture || acc.picture;
+      }
+      accounts[key] = acc;
+
+      current = isNew ? blankUser(identity.email) : hydrate(read(K_USER(key), null), identity.email);
+      current.provider = "google";
+      current.email = identity.email;
+      if (identity.name && !current.profile.name) current.profile.name = identity.name.split(" ")[0];
+
+      const ok = write(K_ACCOUNTS, accounts) && write(K_USER(key), current) && write(K_SESSION, key);
+      if (!ok) {
+        current = null;
+        throw new Error("This browser is not letting the app save anything, so signing in would not stick. Turn off private browsing, or allow site data for this page.");
+      }
+      api.emit();
+      return { user: current, isNew };
     },
 
     resume() {
@@ -227,6 +272,7 @@ const Store = (function () {
 
     async changePassword(oldPass, newPass) {
       if (!current) throw new Error("Not logged in.");
+      if (current.provider === "google") throw new Error("You sign in with Google, so there is no password here to change.");
       const key = current.username.toLowerCase();
       const accounts = read(K_ACCOUNTS, {});
       const acc = accounts[key];
@@ -246,9 +292,14 @@ const Store = (function () {
     /* ----- user document ----- */
     get: () => current,
     save() {
-      if (!current) return;
-      write(K_USER(current.username.toLowerCase()), current);
+      if (!current) return true;
+      const ok = write(K_USER(storageKey(current)), current);
       api.emit();
+      if (!ok && !api._warned) {
+        api._warned = true;
+        if (typeof UI !== "undefined" && UI.toast) UI.toast("This browser is blocking saves — your changes will not survive a refresh.");
+      }
+      return ok;
     },
     /* mutate + persist in one step */
     update(fn) {
@@ -259,7 +310,7 @@ const Store = (function () {
 
     deleteAccount() {
       if (!current) return;
-      const key = current.username.toLowerCase();
+      const key = storageKey(current);
       const accounts = read(K_ACCOUNTS, {});
       delete accounts[key];
       write(K_ACCOUNTS, accounts);

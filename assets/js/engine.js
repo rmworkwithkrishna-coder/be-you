@@ -175,41 +175,77 @@ const Engine = (function () {
     };
   }
 
-  /* tasks that belong on today's screen:
-     - auto tasks generated for today
-     - manual tasks that are still open (they carry over until ticked)
-     - manual tasks ticked today (so the progress bar counts them) */
-  function tasksForToday(user, dateISO) {
+  /* What belongs on a given day's screen.
+     Today carries every open task forward; other days show only what
+     was planned for them, so looking back shows what actually happened. */
+  function tasksForDate(user, dateISO) {
     const date = dateISO || todayISO();
+    const isToday = date === todayISO();
     return user.tasks.filter(t => {
       if (t.auto) return t.date === date;
-      if (!t.done) return true;
-      return (t.doneAt || "").slice(0, 10) === date;
+      if (isToday) return !t.done || (t.doneAt || "").slice(0, 10) === date;
+      return t.deadline === date || (t.doneAt || "").slice(0, 10) === date;
     });
   }
+  const tasksForToday = tasksForDate;
 
   function progress(user, dateISO) {
-    const list = tasksForToday(user, dateISO);
+    const list = tasksForDate(user, dateISO);
     const done = list.filter(t => t.done).length;
     return { done, total: list.length, pct: list.length ? Math.round((done / list.length) * 100) : 0 };
   }
 
-  /* fresh plan for the day — manual tasks are never touched */
+  /* One entry per day that has anything on it — what the calendar draws. */
+  function calendarMonth(user, year, month) {
+    const first = new Date(year, month, 1);
+    const days = new Date(year, month + 1, 0).getDate();
+    const cells = [];
+    for (let i = 0; i < first.getDay(); i++) cells.push(null);       // lead-in blanks
+    for (let d = 1; d <= days; d++) {
+      const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const p = progress(user, iso);
+      const goals = user.goals.filter(g => !g.done && g.due === iso).length;
+      cells.push({ day: d, iso, total: p.total, done: p.done, pct: p.pct, goals,
+                   today: iso === todayISO(), past: iso < todayISO() });
+    }
+    return cells;
+  }
+
+  /* Fresh plan for the day. Past days are kept so the calendar has a
+     history to show; only very old ones are pruned. Manual tasks are
+     never touched. */
+  const KEEP_DAYS = 120;
+
+  function pruneOldDays(user) {
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - KEEP_DAYS);
+    const limit = todayISO(cutoff);
+    user.tasks = user.tasks.filter(t => !(t.auto && t.date < limit));
+  }
+
   function ensureTodayPlan(user) {
     const date = todayISO();
     if (user.meta.lastPlanDate === date) return false;
-    user.tasks = user.tasks.filter(t => !(t.auto && t.date !== date));   // drop old auto days
-    const already = user.tasks.some(t => t.auto && t.date === date);
-    if (!already) user.tasks = user.tasks.concat(generatePlan(user, date));
+    ensurePlanFor(user, date);
     user.meta.lastPlanDate = date;
+    pruneOldDays(user);
     return true;
   }
 
-  function regeneratePlan(user) {
-    const date = todayISO();
+  /* Build a day on demand — used when the calendar lands on a day that
+     was never opened. Past days are left as they were. */
+  function ensurePlanFor(user, date) {
+    if (date < todayISO()) return false;
+    if (user.tasks.some(t => t.auto && t.date === date)) return false;
+    user.tasks = user.tasks.concat(generatePlan(user, date));
+    return true;
+  }
+
+  function regeneratePlan(user, dateISO) {
+    const date = dateISO || todayISO();
     user.tasks = user.tasks.filter(t => !(t.auto && t.date === date));
     user.tasks = user.tasks.concat(generatePlan(user, date));
-    user.meta.lastPlanDate = date;
+    if (date === todayISO()) user.meta.lastPlanDate = date;
   }
 
   /* ============================================================
@@ -746,8 +782,8 @@ const Engine = (function () {
   }
 
   return {
-    matchTracks, trackById, bodyGoalFrom, generatePlan, makeTask, tasksForToday, progress,
-    ensureTodayPlan, regeneratePlan, targets, bmi, parseFood, parseExercise,
+    matchTracks, trackById, bodyGoalFrom, generatePlan, makeTask, tasksForToday, tasksForDate,
+    progress, calendarMonth, ensureTodayPlan, ensurePlanFor, regeneratePlan, pruneOldDays, targets, bmi, parseFood, parseExercise,
     suggestMeals, suggestWorkouts, randomQuote, budget, modelById, insights, doneStreak, weekAgo,
     busyBlock, toHHMM, toMin
   };

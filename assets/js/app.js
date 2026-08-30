@@ -5,13 +5,13 @@ const App = (function () {
   const { $, $$ } = UI;
 
   const TABS = [
-    { id: "home",     label: "Home",     icon: "◍", sub: "Where everything stands today",   view: () => ViewHome },
-    { id: "planner",  label: "Planner",  icon: "☑", sub: "Your day, built from your plans", view: () => ViewPlanner },
-    { id: "goals",    label: "Goals",    icon: "◎", sub: "Deadlines and countdowns",        view: () => ViewGoals },
-    { id: "food",     label: "Food",     icon: "🍽", sub: "What to eat and what it costs you", view: () => ViewFood },
-    { id: "exercise", label: "Exercise", icon: "🏃", sub: "Move, and know what it burned",  view: () => ViewExercise },
-    { id: "finance",  label: "Finance",  icon: "₹",  sub: "Income, split, and where it goes", view: () => ViewFinance },
-    { id: "personal", label: "Personal", icon: "☺", sub: "You, your vision and your account", view: () => ViewPersonal }
+    { id: "home",     label: "Home",     sub: "Where everything stands today",     view: () => ViewHome },
+    { id: "planner",  label: "Planner",  sub: "Your days, built from your plans",   view: () => ViewPlanner },
+    { id: "goals",    label: "Goals",    sub: "Deadlines and countdowns",           view: () => ViewGoals },
+    { id: "food",     label: "Food",     sub: "What to eat and what it costs you",  view: () => ViewFood },
+    { id: "exercise", label: "Exercise", sub: "Move, and know what it burned",      view: () => ViewExercise },
+    { id: "finance",  label: "Finance",  sub: "Income, split, and where it goes",   view: () => ViewFinance },
+    { id: "personal", label: "Personal", sub: "You, your vision and your account",  view: () => ViewPersonal }
   ];
 
   let currentTab = "home";
@@ -20,10 +20,10 @@ const App = (function () {
   function buildNav() {
     $("#side-nav").innerHTML = TABS.map(t =>
       `<button class="nav-item ${t.id === currentTab ? "is-active" : ""}" data-tab="${t.id}">
-         <span class="nav-ico">${t.icon}</span><span>${t.label}</span></button>`).join("");
+         <span class="nav-ico">${UI.icon(t.id)}</span><span>${t.label}</span></button>`).join("");
     $("#tabbar").innerHTML = TABS.map(t =>
       `<button class="tab-item ${t.id === currentTab ? "is-active" : ""}" data-tab="${t.id}">
-         <span class="nav-ico">${t.icon}</span><span>${t.label}</span></button>`).join("");
+         <span class="nav-ico">${UI.icon(t.id, 21)}</span><span>${t.label}</span></button>`).join("");
     $$("[data-tab]").forEach(b => b.onclick = () => go(b.dataset.tab));
   }
 
@@ -73,11 +73,14 @@ const App = (function () {
   }
 
   function bindChrome() {
+    const logoutIco = $("#ico-logout");
+    if (logoutIco) logoutIco.innerHTML = UI.icon("logout", 16);
+
     const toggle = () => {
       Store.theme.toggle();
       const t = Store.theme.get();
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute("content", t === "dark" ? "#151513" : "#faf9f7");
+      if (meta) meta.setAttribute("content", t === "dark" ? "#0f1311" : "#f6f6f3");
     };
     $("#btn-theme").onclick = toggle;
     $("#btn-theme-m").onclick = toggle;
@@ -86,6 +89,7 @@ const App = (function () {
       const ok = await UI.confirm("Log out?", "Your data stays on this device. You will need your password to get back in.", "Log out");
       if (!ok) return;
       if (timer) clearInterval(timer);
+      if (typeof GoogleAuth !== "undefined") GoogleAuth.signOut();
       Store.logout();
       try { location.hash = ""; } catch (e) { /* embedded with no hash access */ }
       Auth.showAuth();
@@ -113,10 +117,23 @@ const App = (function () {
     });
   }
 
-  function start() {
+  /* Storage that cannot be written is the one failure the app must not
+     hide — it is why an account would disappear between visits. */
+  function warnAboutStorage(health) {
+    const bar = document.createElement("div");
+    bar.className = "storage-warning";
+    bar.innerHTML = `<strong>This browser is not letting the app save anything.</strong>
+      Your account and your data will disappear when you close the tab.
+      Turn off private browsing, or allow site data for this page, then reload.`;
+    document.body.insertBefore(bar, document.body.firstChild);
+  }
+
+  async function start() {
     document.documentElement.setAttribute("data-theme", Store.theme.get());
+    const health = await Store.boot();
     bindChrome();
     Auth.bindAuth(enterApp);
+    if (!health.durable) warnAboutStorage(health);
     const resumed = Store.resume();
     if (resumed) enterApp(resumed);
     else Auth.showAuth();

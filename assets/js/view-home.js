@@ -46,7 +46,7 @@ const ViewHome = (function () {
         <div class="card quote-card" id="quote-card">
           <p class="quote-text">“<span id="quote-text">${esc(q.text)}</span>”</p>
           <p class="quote-by">— <span id="quote-by">${esc(q.by)}</span></p>
-          <button class="btn btn-sm" id="btn-quote" style="margin-top:14px">↻ New quote</button>
+          <button class="btn btn-sm" id="btn-quote" style="margin-top:16px">${UI.icon("refresh", 15)} New quote</button>
         </div>
       </div>
 
@@ -90,7 +90,7 @@ const ViewHome = (function () {
   function taskRow(t) {
     const late = t.deadline && UI.daysBetween(t.deadline) < 0;
     return `<div class="task" data-task="${t.id}">
-      <button class="tick" data-tick="${t.id}" aria-label="Mark done">✓</button>
+      <button class="tick" data-tick="${t.id}" aria-label="Mark done">${UI.icon("check", 13)}</button>
       <div class="task-main">
         <div class="task-title">${esc(t.title)}</div>
         <div class="task-meta">

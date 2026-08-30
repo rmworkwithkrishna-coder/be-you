@@ -12,9 +12,9 @@ const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
 
 let html = read("index.html");
 
-/* stylesheet → <style> */
-html = html.replace(/[ \t]*<link rel="stylesheet" href="([^"]+)">\n?/g, (_, href) =>
-  `<style>\n${read(href).trim()}\n</style>\n`);
+/* local stylesheets → <style>; remote ones (the web font) stay as links */
+html = html.replace(/[ \t]*<link rel="stylesheet" href="([^"]+)">\n?/g, (whole, href) =>
+  /^https?:\/\//.test(href) ? whole : `<style>\n${read(href).trim()}\n</style>\n`);
 
 /* scripts → inline, in the order the page declares them */
 const scripts = [];

@@ -19,7 +19,28 @@ const Auth = (function () {
     $("#signup-msg").textContent = "";
   }
 
+  /* Google sits above the password form. If no client ID is configured
+     the whole block stays hidden and nothing about it is mentioned. */
+  async function bindGoogle(onReady) {
+    if (!GoogleAuth.configured()) return;
+    const mount = $("#google-btn");
+    const msg = $("#google-msg");
+    const shown = await GoogleAuth.mountButton(mount,
+      (identity) => {
+        msg.textContent = "";
+        try {
+          const { user } = Store.loginWithGoogle(identity);
+          onReady(user);
+        } catch (err) {
+          msg.textContent = err.message;
+        }
+      },
+      (error) => { msg.textContent = error; });
+    if (shown) $("#auth-divider").classList.remove("is-hidden");
+  }
+
   function bindAuth(onReady) {
+    bindGoogle(onReady);
     $$("#auth-seg .seg-btn").forEach(b => b.onclick = () => switchTo(b.dataset.auth));
     $$("[data-auth-switch]").forEach(b => b.onclick = () => switchTo(b.dataset.authSwitch));
 

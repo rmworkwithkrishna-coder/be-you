@@ -55,7 +55,7 @@ const ViewExercise = (function () {
               <button class="btn btn-sm" data-did="${esc(w.name)}" data-min="${w.minutes}" data-kcal="${w.kcal}">Log</button>
             </div>
           </div>`).join("")}
-        <button class="btn btn-sm" id="btn-more-ex" style="margin-top:14px">↻ Show me different options</button>
+        <button class="btn btn-sm" id="btn-more-ex" style="margin-top:16px">${UI.icon("refresh", 15)} Show me different options</button>
       </div>
 
       <div class="card">
@@ -80,7 +80,7 @@ const ViewExercise = (function () {
             <div style="min-width:0"><div>${esc(l.title)}</div><div class="log-sub">${l.minutes} min</div></div>
             <div style="display:flex;align-items:center;gap:6px;flex:0 0 auto">
               <span class="kcal">${UI.num(l.kcal)} kcal</span>
-              <button class="icon-btn del" data-dellog="${l.id}">✕</button>
+              <button class="icon-btn del" data-dellog="${l.id}" title="Remove">${UI.icon("close", 15)}</button>
             </div>
           </div>`).join("") : `<p class="empty">Nothing logged today.</p>`}
       </div>

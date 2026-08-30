@@ -63,7 +63,7 @@ const ViewFinance = (function () {
           </div>
           <div class="row" style="margin-top:16px">
             <button class="btn ${f.locked ? "" : "btn-primary"} btn-sm" id="btn-lock" style="flex:0 0 auto">
-              ${f.locked ? "🔓 Unlock and change" : "🔒 Apply and lock this split"}</button>
+              ${UI.icon("lock", 15)} ${f.locked ? "Unlock and change" : "Apply and lock this split"}</button>
           </div>` : `<p class="empty">Enter your income and pick a model to see the split.</p>`}
       </div>
 
@@ -71,7 +71,7 @@ const ViewFinance = (function () {
       <div class="card">
         <div class="card-head">
           <div><h3>This month</h3><p class="card-sub">${UI.MONTHS[new Date().getMonth()]} · spent ${money(b.totalSpent, b.cur)} of ${money(b.income, b.cur)}</p></div>
-          <button class="btn btn-primary btn-sm" id="btn-add-exp">+ Add expense</button>
+          <button class="btn btn-primary btn-sm" id="btn-add-exp">${UI.icon("plus", 15)} Add expense</button>
         </div>
         ${b.buckets.map(bu => `
           <div class="bucket">
@@ -102,7 +102,7 @@ const ViewFinance = (function () {
             </span>
             <span style="display:flex;align-items:center;gap:6px;flex:0 0 auto">
               <span class="mono">${money(e.amount, b.cur)}</span>
-              <button class="icon-btn del" data-delexp="${e.id}">✕</button>
+              <button class="icon-btn del" data-delexp="${e.id}" title="Remove">${UI.icon("close", 15)}</button>
             </span>
           </div>`).join("") : `<p class="empty">No expenses logged this month.</p>`}
       </div>` : ""}

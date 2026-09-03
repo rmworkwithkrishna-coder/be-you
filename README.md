@@ -68,8 +68,10 @@ countdowns to your nearest goal deadlines, what you have eaten and burned today,
 three most urgent pieces of advice pulled from every other tab.
 
 ### Planner
-**Clear day** empties whichever day you are looking at in one go — a repeating task
-is only skipped for that date, never deleted from its other days.
+**Clear day** empties whichever day you are looking at. If any repeating tasks fall on
+that day it asks what to do with them, and keeping them is the default — clearing a
+cluttered day should not cost you your habits. Choose to clear them too and they are
+only skipped for that one date, never deleted from their other days.
 
 **Repeating tasks.** When adding a task, pick the weekdays it should come back on
 (or use Every day / Weekdays). It is stored once, appears on every one of those days,

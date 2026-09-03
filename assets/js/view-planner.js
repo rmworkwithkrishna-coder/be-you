@@ -214,13 +214,34 @@ const ViewPlanner = (function () {
 
     const clear = $("#btn-clear-day");
     if (clear) clear.onclick = async () => {
-      const n = Engine.tasksForDate(Store.get(), selected).length;
-      const ok = await UI.confirm("Clear this day?",
-        `All ${n} task${n === 1 ? "" : "s"} on ${UI.prettyDate(selected)} will be removed. A repeating task is only skipped for this day — it still comes back on its other days.`,
-        "Clear the day");
-      if (!ok) return;
-      Store.update(u => Engine.clearDay(u, selected).forEach(id => Store.forget(id)));
-      UI.toast("Day cleared");
+      const day = Engine.dayBreakdown(Store.get(), selected);
+
+      /* With no repeating tasks on the day there is nothing to decide. */
+      if (!day.repeating) {
+        const ok = await UI.confirm("Clear this day?",
+          `All ${day.total} task${day.total === 1 ? "" : "s"} on ${UI.prettyDate(selected)} will be removed.`,
+          "Clear the day");
+        if (!ok) return;
+        Store.update(u => Engine.clearDay(u, selected).forEach(id => Store.forget(id)));
+        UI.toast("Day cleared");
+        App.refresh();
+        return;
+      }
+
+      const vals = await UI.modal("Clear this day?", [
+        { key: "repeats", label: `Your ${day.repeating} repeating task${day.repeating === 1 ? "" : "s"}`,
+          type: "chips", value: "keep",
+          options: [{ value: "keep", label: "Keep them here" }, { value: "clear", label: "Clear them too" }],
+          help: "Cleared repeating tasks are only skipped for this one day — they still come back on their other days." }
+      ], {
+        intro: `${day.oneOff} one-off task${day.oneOff === 1 ? "" : "s"} on ${UI.prettyDate(selected)} will be removed.`,
+        okText: "Clear the day", cancelText: "Cancel"
+      });
+      if (!vals) return;
+
+      const keepRepeating = vals.repeats !== "clear";
+      Store.update(u => Engine.clearDay(u, selected, { keepRepeating }).forEach(id => Store.forget(id)));
+      UI.toast(keepRepeating ? "Cleared — repeating tasks kept" : "Day cleared");
       App.refresh();
     };
 

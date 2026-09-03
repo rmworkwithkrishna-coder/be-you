@@ -224,15 +224,21 @@ const Engine = (function () {
   }
   const tasksForToday = tasksForDate;
 
-  /* Wipe a single day. Repeating tasks are only skipped for that date —
-     clearing today must not delete a habit from every other day. */
-  function clearDay(user, dateISO) {
+  /* Wipe a single day.
+     Repeating tasks are kept by default — clearing a cluttered day should
+     not cost you your habits. Pass keepRepeating: false and they are only
+     skipped for this one date; they still come back on their other days. */
+  function clearDay(user, dateISO, opts) {
     const date = dateISO || todayISO();
+    const keepRepeating = !opts || opts.keepRepeating !== false;
     const removed = [];
     user.tasks = user.tasks.filter(t => {
       if (isRepeating(t)) {
-        if (occursOn(t, date)) { t.skipOn = t.skipOn || {}; t.skipOn[date] = true; }
-        return true;
+        if (!keepRepeating && occursOn(t, date)) {
+          t.skipOn = t.skipOn || {};
+          t.skipOn[date] = true;
+        }
+        return true;                       // never deleted outright
       }
       const onThisDay = t.auto ? t.date === date
         : (date === todayISO() ? !t.done : t.deadline === date);
@@ -240,6 +246,14 @@ const Engine = (function () {
       return true;
     });
     return removed;
+  }
+
+  /* how a day splits, for the clear-day dialog */
+  function dayBreakdown(user, dateISO) {
+    const date = dateISO || todayISO();
+    const list = tasksForDate(user, date);
+    const repeating = list.filter(isRepeating);
+    return { total: list.length, repeating: repeating.length, oneOff: list.length - repeating.length };
   }
 
   function progress(user, dateISO) {
@@ -837,7 +851,7 @@ const Engine = (function () {
 
   return {
     matchTracks, trackById, bodyGoalFrom, generatePlan, makeTask, tasksForToday, tasksForDate,
-    isRepeating, occursOn, taskDone, toggleTask, clearDay,
+    isRepeating, occursOn, taskDone, toggleTask, clearDay, dayBreakdown,
     progress, calendarMonth, ensureTodayPlan, ensurePlanFor, regeneratePlan, pruneOldDays, targets, bmi, parseFood, parseExercise,
     suggestMeals, suggestWorkouts, randomQuote, budget, modelById, insights, doneStreak, weekAgo,
     busyBlock, toHHMM, toMin

@@ -152,7 +152,8 @@ const Store = (function () {
       exercise: { logs: [], cursor: {} },
       finance: { income: 0, model: "", custom: { need: 50, want: 30, save: 20 }, locked: false, expenses: [] },
       personal: { moods: [], journal: [] },
-      meta: { lastPlanDate: "", quoteIdx: Math.floor(Math.random() * 80), planVersion: 1 }
+      updatedAt: Date.now(),
+      meta: { lastPlanDate: "", quoteIdx: Math.floor(Math.random() * 80), planVersion: 1, deleted: {} }
     };
   }
 
@@ -293,7 +294,9 @@ const Store = (function () {
     get: () => current,
     save() {
       if (!current) return true;
+      current.updatedAt = Date.now();
       const ok = write(K_USER(storageKey(current)), current);
+      if (typeof Sync !== "undefined") Sync.schedule();
       api.emit();
       if (!ok && !api._warned) {
         api._warned = true;
@@ -306,6 +309,25 @@ const Store = (function () {
       if (!current) return;
       fn(current);
       api.save();
+    },
+
+    /* Record that something was deleted, so a sync from another device
+       does not bring it back. */
+    forget(id) {
+      if (!current || !id) return;
+      current.meta.deleted = current.meta.deleted || {};
+      current.meta.deleted[id] = Date.now();
+      /* keep the tombstone list from growing without bound */
+      const ids = Object.keys(current.meta.deleted);
+      if (ids.length > 800) delete current.meta.deleted[ids[0]];
+    },
+
+    /* Swap in a merged document that came back from sync. */
+    replace(doc) {
+      if (!current || !doc) return;
+      current = doc;
+      write(K_USER(storageKey(current)), current);
+      api.emit();
     },
 
     deleteAccount() {

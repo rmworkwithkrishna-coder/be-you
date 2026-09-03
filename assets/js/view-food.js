@@ -282,7 +282,7 @@ const ViewFood = (function () {
     }
 
     $$("[data-dellog]").forEach(b => b.onclick = () => {
-      Store.update(u => { u.food.logs = u.food.logs.filter(l => l.id !== b.dataset.dellog); });
+      Store.update(u => { u.food.logs = u.food.logs.filter(l => l.id !== b.dataset.dellog); Store.forget(b.dataset.dellog); });
       App.refresh();
     });
   }

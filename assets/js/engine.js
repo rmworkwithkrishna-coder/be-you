@@ -175,23 +175,77 @@ const Engine = (function () {
     };
   }
 
+  /* ---------- repeating tasks ----------
+     A repeating task is stored once and appears on every weekday it is
+     set for. Because one row covers many days, "done" has to be kept
+     per date rather than as a single flag. */
+  const isRepeating = (t) => !!(t.repeat && t.repeat.length);
+
+  function occursOn(t, date) {
+    if (!isRepeating(t)) return false;
+    const start = String(t.startDate || t.createdAt || "").slice(0, 10);
+    if (start && date < start) return false;
+    if (t.skipOn && t.skipOn[date]) return false;          // cleared for this one day
+    const dow = new Date(date + "T00:00:00").getDay();
+    return t.repeat.indexOf(dow) !== -1;
+  }
+
+  function taskDone(t, date) {
+    if (!isRepeating(t)) return !!t.done;
+    return !!(t.doneOn && t.doneOn[date || todayISO()]);
+  }
+
+  function toggleTask(user, id, date) {
+    const t = user.tasks.find(x => x.id === id);
+    if (!t) return;
+    const day = date || todayISO();
+    if (isRepeating(t)) {
+      t.doneOn = t.doneOn || {};
+      if (t.doneOn[day]) delete t.doneOn[day];
+      else t.doneOn[day] = new Date().toISOString();
+    } else {
+      t.done = !t.done;
+      t.doneAt = t.done ? new Date().toISOString() : null;
+    }
+  }
+
   /* What belongs on a given day's screen.
-     Today carries every open task forward; other days show only what
+     Today carries every open one-off forward; other days show only what
      was planned for them, so looking back shows what actually happened. */
   function tasksForDate(user, dateISO) {
     const date = dateISO || todayISO();
     const isToday = date === todayISO();
     return user.tasks.filter(t => {
       if (t.auto) return t.date === date;
+      if (isRepeating(t)) return occursOn(t, date);
       if (isToday) return !t.done || (t.doneAt || "").slice(0, 10) === date;
       return t.deadline === date || (t.doneAt || "").slice(0, 10) === date;
     });
   }
   const tasksForToday = tasksForDate;
 
+  /* Wipe a single day. Repeating tasks are only skipped for that date —
+     clearing today must not delete a habit from every other day. */
+  function clearDay(user, dateISO) {
+    const date = dateISO || todayISO();
+    const removed = [];
+    user.tasks = user.tasks.filter(t => {
+      if (isRepeating(t)) {
+        if (occursOn(t, date)) { t.skipOn = t.skipOn || {}; t.skipOn[date] = true; }
+        return true;
+      }
+      const onThisDay = t.auto ? t.date === date
+        : (date === todayISO() ? !t.done : t.deadline === date);
+      if (onThisDay) { removed.push(t.id); return false; }
+      return true;
+    });
+    return removed;
+  }
+
   function progress(user, dateISO) {
-    const list = tasksForDate(user, dateISO);
-    const done = list.filter(t => t.done).length;
+    const date = dateISO || todayISO();
+    const list = tasksForDate(user, date);
+    const done = list.filter(t => taskDone(t, date)).length;
     return { done, total: list.length, pct: list.length ? Math.round((done / list.length) * 100) : 0 };
   }
 
@@ -550,8 +604,8 @@ const Engine = (function () {
     planner(user) {
       const out = [];
       const prog = progress(user);
-      const open = user.tasks.filter(t => !t.done);
-      const overdue = open.filter(t => t.deadline && UI.daysBetween(t.deadline) < 0);
+      const open = user.tasks.filter(t => !taskDone(t, todayISO()));
+      const overdue = open.filter(t => !isRepeating(t) && t.deadline && UI.daysBetween(t.deadline) < 0);
       const highOpen = open.filter(t => t.priority === "high");
       const manual = user.tasks.filter(t => !t.auto);
 
@@ -774,15 +828,16 @@ const Engine = (function () {
     for (let i = 0; i < 60; i++) {
       const d = new Date(); d.setDate(d.getDate() - i);
       const iso = todayISO(d);
-      const day = user.tasks.filter(t => t.auto && t.date === iso);
+      const day = tasksForDate(user, iso);
       if (!day.length) { if (i === 0) continue; break; }
-      if (day.every(t => t.done)) streak++; else break;
+      if (day.every(t => taskDone(t, iso))) streak++; else break;
     }
     return streak;
   }
 
   return {
     matchTracks, trackById, bodyGoalFrom, generatePlan, makeTask, tasksForToday, tasksForDate,
+    isRepeating, occursOn, taskDone, toggleTask, clearDay,
     progress, calendarMonth, ensureTodayPlan, ensurePlanFor, regeneratePlan, pruneOldDays, targets, bmi, parseFood, parseExercise,
     suggestMeals, suggestWorkouts, randomQuote, budget, modelById, insights, doneStreak, weekAgo,
     busyBlock, toHHMM, toMin

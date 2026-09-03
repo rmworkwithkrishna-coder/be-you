@@ -22,7 +22,7 @@ const ViewHome = (function () {
       .sort((a, b2) => new Date(a.due) - new Date(b2.due)).slice(0, 4);
 
     const next = Engine.tasksForToday(user)
-      .filter(t2 => !t2.done)
+      .filter(t2 => !Engine.taskDone(t2, Store.todayISO()))
       .sort((a, c) => String(a.time || "99:99").localeCompare(String(c.time || "99:99")))
       .slice(0, 5);
 
@@ -125,10 +125,7 @@ const ViewHome = (function () {
     };
     $$("[data-go]").forEach(b => b.onclick = () => App.go(b.dataset.go));
     $$("[data-tick]").forEach(b => b.onclick = () => {
-      Store.update(u => {
-        const t = u.tasks.find(x => x.id === b.dataset.tick);
-        if (t) { t.done = true; t.doneAt = new Date().toISOString(); }
-      });
+      Store.update(u => Engine.toggleTask(u, b.dataset.tick, Store.todayISO()));
       UI.toast("Ticked off");
       App.refresh();
     });

@@ -219,7 +219,7 @@ const ViewFinance = (function () {
     if (add) add.onclick = () => expenseDialog(Store.get());
 
     $$("[data-delexp]").forEach(b2 => b2.onclick = () => {
-      Store.update(u => { u.finance.expenses = u.finance.expenses.filter(e => e.id !== b2.dataset.delexp); });
+      Store.update(u => { u.finance.expenses = u.finance.expenses.filter(e => e.id !== b2.dataset.delexp); Store.forget(b2.dataset.delexp); });
       App.refresh();
     });
   }

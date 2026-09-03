@@ -81,6 +81,8 @@ const ViewPersonal = (function () {
         ${UI.insightBlock(Engine.insights.personal(user))}
       </div>
 
+      ${syncCard()}
+
       <div class="card">
         <div class="card-head"><div><h3>Account</h3><p class="card-sub">Signed in as ${esc(user.username)}</p></div></div>
         <div class="row">
@@ -94,6 +96,67 @@ const ViewPersonal = (function () {
   }
 
   const occLabel = (o) => ({ student: "Student", employed: "Employed", freelancer: "Freelancer", none: "Between things" }[o] || "");
+
+  /* ---------- same account on every device ---------- */
+  function syncCard() {
+    const st = Sync.status();
+
+    if (!st.configured) {
+      return `<div class="card">
+        <div class="card-head"><div><h3>Same account on your phone and computer</h3>
+          <p class="card-sub">Not switched on yet</p></div></div>
+        <p class="card-sub" style="line-height:1.65">
+          Right now every browser keeps its own copy, which is why your phone and your
+          computer do not see each other. Turning that into one shared account needs
+          somewhere online to keep the data — free, and about five minutes to set up.
+          The four steps are written at the top of <strong>assets/js/config.js</strong>,
+          with the database snippet in <strong>SYNC-SETUP.md</strong>.
+        </p>
+        <p class="card-sub" style="margin-top:12px">Until then, <strong>Download my data</strong>
+          below moves everything across by hand.</p>
+      </div>`;
+    }
+
+    if (!st.connected) {
+      return `<div class="card">
+        <div class="card-head"><div><h3>Same account on your phone and computer</h3>
+          <p class="card-sub">Sign in once here, then the same on your other device</p></div></div>
+        <label class="field"><span>Email</span><input type="text" id="sync-email" placeholder="you@example.com"></label>
+        <label class="field"><span>Sync password</span><input type="password" id="sync-pass" placeholder="At least 6 characters">
+          <small class="sub">This is separate from the password you use to open the app.</small></label>
+        <p class="form-msg" id="sync-msg"></p>
+        <div class="row">
+          <button class="btn btn-primary" id="sync-create" style="flex:0 0 auto">Create sync account</button>
+          <button class="btn" id="sync-connect" style="flex:0 0 auto">I already have one</button>
+        </div>
+      </div>`;
+    }
+
+    return `<div class="card">
+      <div class="card-head">
+        <div><h3>Syncing across your devices</h3>
+          <p class="card-sub">${esc(st.email)}${st.lastSync ? " · last synced " + timeAgo(st.lastSync) : ""}</p></div>
+        <span class="tag tag-mine">on</span>
+      </div>
+      ${st.error ? `<p class="form-msg">${esc(st.error)}</p>` : ""}
+      <p class="card-sub" style="line-height:1.65">Open the app on your other device, come to this
+        tab and sign in with the same email and sync password. Both devices then share one account —
+        changes on either show up on the other.</p>
+      <div class="row" style="margin-top:14px">
+        <button class="btn btn-primary" id="sync-now" style="flex:0 0 auto">${UI.icon("refresh", 15)} Sync now</button>
+        <button class="btn" id="sync-off" style="flex:0 0 auto">Disconnect</button>
+      </div>
+    </div>`;
+  }
+
+  function timeAgo(iso) {
+    const mins = Math.round((Date.now() - new Date(iso)) / 60000);
+    if (mins < 1) return "just now";
+    if (mins < 60) return mins + " min ago";
+    const h = Math.round(mins / 60);
+    if (h < 24) return h + (h === 1 ? " hour ago" : " hours ago");
+    return UI.prettyDate(iso);
+  }
 
   function mount(user) {
     $("#btn-edit-profile").onclick = async () => {
@@ -174,6 +237,55 @@ const ViewPersonal = (function () {
       UI.toast("Noted");
       App.refresh();
     });
+
+    /* ---------- sync ---------- */
+    const syncMsg = () => $("#sync-msg");
+    async function connect(kind) {
+      const email = ($("#sync-email").value || "").trim();
+      const pass = $("#sync-pass").value || "";
+      const btn = kind === "create" ? $("#sync-create") : $("#sync-connect");
+      const label = btn.textContent;
+      syncMsg().className = "form-msg";
+      syncMsg().textContent = "";
+      btn.disabled = true; btn.textContent = kind === "create" ? "Creating…" : "Connecting…";
+      try {
+        if (kind === "create") await Sync.signUp(email, pass);
+        else await Sync.signIn(email, pass);
+        await Sync.run({ loud: true });
+        UI.toast("Devices are linked");
+        App.refresh();
+      } catch (e) {
+        syncMsg().textContent = e.message;
+        btn.disabled = false; btn.textContent = label;
+      }
+    }
+    if ($("#sync-create")) $("#sync-create").onclick = () => connect("create");
+    if ($("#sync-connect")) $("#sync-connect").onclick = () => connect("connect");
+
+    if ($("#sync-now")) $("#sync-now").onclick = async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      const was = btn.innerHTML;
+      btn.textContent = "Syncing…";
+      try {
+        await Sync.run({ loud: true });
+        UI.toast("Up to date");
+      } catch (err) {
+        UI.toast(err.message);
+      }
+      btn.disabled = false; btn.innerHTML = was;
+      App.refresh();
+    };
+
+    if ($("#sync-off")) $("#sync-off").onclick = async () => {
+      const ok = await UI.confirm("Disconnect this device?",
+        "This device keeps its copy of everything and stops sending changes up. Your other devices are untouched.",
+        "Disconnect");
+      if (!ok) return;
+      Sync.disconnect();
+      UI.toast("Disconnected");
+      App.refresh();
+    };
 
     $("#btn-chpass").onclick = async () => {
       const vals = await UI.modal("Change password", [

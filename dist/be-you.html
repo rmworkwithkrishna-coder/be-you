@@ -522,6 +522,14 @@ textarea{resize:vertical;min-height:88px;font-family:inherit;line-height:1.55}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms !important;transition-duration:.01ms !important}
 }
+
+/* ---------- weekday picker ---------- */
+.choices.days{gap:6px}
+.choice.day{
+  width:38px;height:38px;padding:0;border-radius:50%;display:grid;place-items:center;
+  font-size:.8rem;font-weight:650;flex:0 0 auto;
+}
+.tag-repeat{background:var(--accent-soft);color:var(--accent);display:inline-flex;align-items:center;gap:4px}
 </style>
 </head>
 <body>
@@ -646,8 +654,26 @@ textarea{resize:vertical;min-height:88px;font-family:inherit;line-height:1.55}
    Leave it empty and the Google button simply does not appear —
    username and password keep working either way.
    ============================================================ */
+/* ------------------------------------------------------------
+   To use the SAME ACCOUNT on your phone and your computer, this
+   app needs somewhere to keep the data that both devices can
+   reach. Supabase gives you that free:
+
+     1. Sign up at https://supabase.com and create a project
+     2. Open the SQL editor and run the snippet in SYNC-SETUP.md
+     3. Authentication -> Providers -> Email: turn OFF
+        "Confirm email" so a new sync account works straight away
+     4. Project Settings -> API: copy the "Project URL" and the
+        "anon public" key into the two lines below
+
+   The anon key is safe to publish: the SQL in step 2 locks every
+   row to its owner, so nobody can read your data without your
+   sync password. Leave these empty and sync stays switched off.
+   ------------------------------------------------------------ */
 const CONFIG = {
-  googleClientId: ""
+  googleClientId: "",
+  supabaseUrl: "",
+  supabaseAnonKey: ""
 };
 
 /* ============================================================
@@ -1512,7 +1538,8 @@ const Store = (function () {
       exercise: { logs: [], cursor: {} },
       finance: { income: 0, model: "", custom: { need: 50, want: 30, save: 20 }, locked: false, expenses: [] },
       personal: { moods: [], journal: [] },
-      meta: { lastPlanDate: "", quoteIdx: Math.floor(Math.random() * 80), planVersion: 1 }
+      updatedAt: Date.now(),
+      meta: { lastPlanDate: "", quoteIdx: Math.floor(Math.random() * 80), planVersion: 1, deleted: {} }
     };
   }
 
@@ -1653,7 +1680,9 @@ const Store = (function () {
     get: () => current,
     save() {
       if (!current) return true;
+      current.updatedAt = Date.now();
       const ok = write(K_USER(storageKey(current)), current);
+      if (typeof Sync !== "undefined") Sync.schedule();
       api.emit();
       if (!ok && !api._warned) {
         api._warned = true;
@@ -1666,6 +1695,25 @@ const Store = (function () {
       if (!current) return;
       fn(current);
       api.save();
+    },
+
+    /* Record that something was deleted, so a sync from another device
+       does not bring it back. */
+    forget(id) {
+      if (!current || !id) return;
+      current.meta.deleted = current.meta.deleted || {};
+      current.meta.deleted[id] = Date.now();
+      /* keep the tombstone list from growing without bound */
+      const ids = Object.keys(current.meta.deleted);
+      if (ids.length > 800) delete current.meta.deleted[ids[0]];
+    },
+
+    /* Swap in a merged document that came back from sync. */
+    replace(doc) {
+      if (!current || !doc) return;
+      current = doc;
+      write(K_USER(storageKey(current)), current);
+      api.emit();
     },
 
     deleteAccount() {
@@ -1839,6 +1887,17 @@ const UI = (function () {
             `<option value="${esc(o.value)}" ${String(o.value) === String(f.value) ? "selected" : ""}>${esc(o.label)}</option>`).join("") + `</select>`;
         } else if (f.type === "textarea") {
           html += `<textarea id="${id}" placeholder="${esc(f.placeholder || "")}">${esc(f.value || "")}</textarea>`;
+        } else if (f.type === "weekdays") {
+          const on = Array.isArray(f.value) ? f.value : [];
+          html += `<div class="choices days" id="${id}" data-days="${esc(f.key)}">` +
+            ["S","M","T","W","T","F","S"].map((d, i) =>
+              `<button type="button" class="choice day ${on.indexOf(i) !== -1 ? "is-on" : ""}" data-dow="${i}"
+                 aria-label="${DAYS[i]}">${d}</button>`).join("") + `</div>`;
+          html += `<div class="row" style="margin-top:8px">
+            <button type="button" class="btn btn-sm" data-preset="daily" style="flex:0 0 auto">Every day</button>
+            <button type="button" class="btn btn-sm" data-preset="weekdays" style="flex:0 0 auto">Weekdays</button>
+            <button type="button" class="btn btn-sm" data-preset="none" style="flex:0 0 auto">No repeat</button>
+          </div>`;
         } else if (f.type === "chips") {
           html += `<div class="choices" id="${id}" data-chips="${esc(f.key)}">` + f.options.map(o =>
             `<button type="button" class="choice ${String(o.value) === String(f.value) ? "is-on" : ""}" data-val="${esc(o.value)}">${esc(o.label)}</button>`).join("") + `</div>`;
@@ -1861,6 +1920,32 @@ const UI = (function () {
 
       const chipState = {};
       fields.filter(f => f.type === "chips").forEach(f => { chipState[f.key] = f.value; });
+
+      const dayState = {};
+      fields.filter(f => f.type === "weekdays").forEach(f => {
+        dayState[f.key] = Array.isArray(f.value) ? f.value.slice() : [];
+      });
+      $$("[data-days]", box).forEach(group => {
+        const key = group.dataset.days;
+        const paint = () => $$(".day", group).forEach(d =>
+          d.classList.toggle("is-on", dayState[key].indexOf(Number(d.dataset.dow)) !== -1));
+        group.addEventListener("click", (e) => {
+          const btn = e.target.closest(".day");
+          if (!btn) return;
+          const dow = Number(btn.dataset.dow);
+          const at = dayState[key].indexOf(dow);
+          if (at === -1) dayState[key].push(dow); else dayState[key].splice(at, 1);
+          paint();
+        });
+        const presets = group.nextElementSibling;
+        if (presets) presets.addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-preset]");
+          if (!btn) return;
+          dayState[key] = btn.dataset.preset === "daily" ? [0, 1, 2, 3, 4, 5, 6]
+                        : btn.dataset.preset === "weekdays" ? [1, 2, 3, 4, 5] : [];
+          paint();
+        });
+      });
       $$("[data-chips]", box).forEach(group => {
         group.addEventListener("click", (e) => {
           const btn = e.target.closest(".choice");
@@ -1883,6 +1968,7 @@ const UI = (function () {
         const out = {};
         for (const f of fields) {
           if (f.type === "chips") { out[f.key] = chipState[f.key] || ""; }
+          else if (f.type === "weekdays") { out[f.key] = (dayState[f.key] || []).slice().sort(); }
           else {
             const node = $("#mf-" + f.key, box);
             out[f.key] = f.type === "number" ? (node.value === "" ? null : Number(node.value)) : node.value.trim();
@@ -2123,23 +2209,77 @@ const Engine = (function () {
     };
   }
 
+  /* ---------- repeating tasks ----------
+     A repeating task is stored once and appears on every weekday it is
+     set for. Because one row covers many days, "done" has to be kept
+     per date rather than as a single flag. */
+  const isRepeating = (t) => !!(t.repeat && t.repeat.length);
+
+  function occursOn(t, date) {
+    if (!isRepeating(t)) return false;
+    const start = String(t.startDate || t.createdAt || "").slice(0, 10);
+    if (start && date < start) return false;
+    if (t.skipOn && t.skipOn[date]) return false;          // cleared for this one day
+    const dow = new Date(date + "T00:00:00").getDay();
+    return t.repeat.indexOf(dow) !== -1;
+  }
+
+  function taskDone(t, date) {
+    if (!isRepeating(t)) return !!t.done;
+    return !!(t.doneOn && t.doneOn[date || todayISO()]);
+  }
+
+  function toggleTask(user, id, date) {
+    const t = user.tasks.find(x => x.id === id);
+    if (!t) return;
+    const day = date || todayISO();
+    if (isRepeating(t)) {
+      t.doneOn = t.doneOn || {};
+      if (t.doneOn[day]) delete t.doneOn[day];
+      else t.doneOn[day] = new Date().toISOString();
+    } else {
+      t.done = !t.done;
+      t.doneAt = t.done ? new Date().toISOString() : null;
+    }
+  }
+
   /* What belongs on a given day's screen.
-     Today carries every open task forward; other days show only what
+     Today carries every open one-off forward; other days show only what
      was planned for them, so looking back shows what actually happened. */
   function tasksForDate(user, dateISO) {
     const date = dateISO || todayISO();
     const isToday = date === todayISO();
     return user.tasks.filter(t => {
       if (t.auto) return t.date === date;
+      if (isRepeating(t)) return occursOn(t, date);
       if (isToday) return !t.done || (t.doneAt || "").slice(0, 10) === date;
       return t.deadline === date || (t.doneAt || "").slice(0, 10) === date;
     });
   }
   const tasksForToday = tasksForDate;
 
+  /* Wipe a single day. Repeating tasks are only skipped for that date —
+     clearing today must not delete a habit from every other day. */
+  function clearDay(user, dateISO) {
+    const date = dateISO || todayISO();
+    const removed = [];
+    user.tasks = user.tasks.filter(t => {
+      if (isRepeating(t)) {
+        if (occursOn(t, date)) { t.skipOn = t.skipOn || {}; t.skipOn[date] = true; }
+        return true;
+      }
+      const onThisDay = t.auto ? t.date === date
+        : (date === todayISO() ? !t.done : t.deadline === date);
+      if (onThisDay) { removed.push(t.id); return false; }
+      return true;
+    });
+    return removed;
+  }
+
   function progress(user, dateISO) {
-    const list = tasksForDate(user, dateISO);
-    const done = list.filter(t => t.done).length;
+    const date = dateISO || todayISO();
+    const list = tasksForDate(user, date);
+    const done = list.filter(t => taskDone(t, date)).length;
     return { done, total: list.length, pct: list.length ? Math.round((done / list.length) * 100) : 0 };
   }
 
@@ -2498,8 +2638,8 @@ const Engine = (function () {
     planner(user) {
       const out = [];
       const prog = progress(user);
-      const open = user.tasks.filter(t => !t.done);
-      const overdue = open.filter(t => t.deadline && UI.daysBetween(t.deadline) < 0);
+      const open = user.tasks.filter(t => !taskDone(t, todayISO()));
+      const overdue = open.filter(t => !isRepeating(t) && t.deadline && UI.daysBetween(t.deadline) < 0);
       const highOpen = open.filter(t => t.priority === "high");
       const manual = user.tasks.filter(t => !t.auto);
 
@@ -2722,15 +2862,16 @@ const Engine = (function () {
     for (let i = 0; i < 60; i++) {
       const d = new Date(); d.setDate(d.getDate() - i);
       const iso = todayISO(d);
-      const day = user.tasks.filter(t => t.auto && t.date === iso);
+      const day = tasksForDate(user, iso);
       if (!day.length) { if (i === 0) continue; break; }
-      if (day.every(t => t.done)) streak++; else break;
+      if (day.every(t => taskDone(t, iso))) streak++; else break;
     }
     return streak;
   }
 
   return {
     matchTracks, trackById, bodyGoalFrom, generatePlan, makeTask, tasksForToday, tasksForDate,
+    isRepeating, occursOn, taskDone, toggleTask, clearDay,
     progress, calendarMonth, ensureTodayPlan, ensurePlanFor, regeneratePlan, pruneOldDays, targets, bmi, parseFood, parseExercise,
     suggestMeals, suggestWorkouts, randomQuote, budget, modelById, insights, doneStreak, weekAgo,
     busyBlock, toHHMM, toMin
@@ -2934,6 +3075,249 @@ const Barcode = (function () {
   }
 
   return { lookup, validate, canScan, scan, cacheGet, cachePut, shape, checksumOK, clean };
+})();
+
+/* ============================================================
+   SYNC — the same account on every device
+   Talks to Supabase over plain REST (no SDK, nothing to load).
+   Your data is stored as one JSON document against your account,
+   protected by row-level security so only you can read it.
+   Dormant until a project URL and key are set in config.js.
+   ============================================================ */
+const Sync = (function () {
+
+  const K = "beyou.sync";
+  const TABLE = "be_you_docs";
+  let state = null;         // { email, uid, token, refresh, expires, lastSync }
+  let timer = null;
+  let inFlight = null;
+  const listeners = [];
+
+  const cfg = () => (typeof CONFIG !== "undefined" ? CONFIG : {});
+  const configured = () => !!(cfg().supabaseUrl && cfg().supabaseAnonKey);
+  const base = () => String(cfg().supabaseUrl || "").replace(/\/+$/, "");
+
+  function load() {
+    if (state) return state;
+    try { state = JSON.parse(Vault.get(K) || "null"); } catch (e) { state = null; }
+    return state;
+  }
+  function save(next) {
+    state = next;
+    if (next) Vault.set(K, JSON.stringify(next));
+    else Vault.remove(K);
+    emit();
+  }
+  const onChange = (fn) => listeners.push(fn);
+  const emit = () => listeners.forEach(fn => fn(status()));
+
+  function status() {
+    const s = load();
+    return {
+      configured: configured(),
+      connected: !!(s && s.token),
+      email: s ? s.email : "",
+      lastSync: s ? s.lastSync : null,
+      error: s ? s.error : null
+    };
+  }
+
+  /* ---------- HTTP ---------- */
+  async function call(path, opts) {
+    opts = opts || {};
+    const headers = Object.assign({
+      "apikey": cfg().supabaseAnonKey,
+      "Content-Type": "application/json"
+    }, opts.headers || {});
+    if (opts.auth !== false) {
+      const s = load();
+      if (s && s.token) headers["Authorization"] = "Bearer " + s.token;
+    }
+    const control = new AbortController();
+    const t = setTimeout(() => control.abort(), 15000);
+    let res;
+    try {
+      res = await fetch(base() + path, {
+        method: opts.method || "GET",
+        headers,
+        body: opts.body ? JSON.stringify(opts.body) : undefined,
+        signal: control.signal
+      });
+    } catch (e) {
+      clearTimeout(t);
+      throw new Error(navigator.onLine === false
+        ? "You are offline. Your changes are saved here and will go up next time."
+        : "Could not reach the sync server. Check the project URL in config.js.");
+    }
+    clearTimeout(t);
+    const text = await res.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+    if (!res.ok) {
+      const msg = (data && (data.error_description || data.msg || data.message || data.error)) || `Request failed (${res.status})`;
+      const err = new Error(msg);
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+
+  /* ---------- account ---------- */
+  function keep(auth, email) {
+    save({
+      email: email || (auth.user && auth.user.email) || "",
+      uid: auth.user ? auth.user.id : (load() || {}).uid,
+      token: auth.access_token,
+      refresh: auth.refresh_token,
+      expires: Date.now() + (auth.expires_in || 3600) * 1000,
+      lastSync: (load() || {}).lastSync || null,
+      error: null
+    });
+  }
+
+  async function signUp(email, password) {
+    if (!configured()) throw new Error("Sync is not set up yet — add your project URL and key to config.js.");
+    if (!email || !password) throw new Error("Enter an email and a password.");
+    if (password.length < 6) throw new Error("The sync password needs at least 6 characters.");
+    const out = await call("/auth/v1/signup", { method: "POST", auth: false, body: { email, password } });
+    /* projects with email confirmation on return no session — say so plainly */
+    if (!out || !out.access_token) {
+      throw new Error("Account made, but this project asks for email confirmation. Confirm the email, then use Connect.");
+    }
+    keep(out, email);
+    return status();
+  }
+
+  async function signIn(email, password) {
+    if (!configured()) throw new Error("Sync is not set up yet — add your project URL and key to config.js.");
+    const out = await call("/auth/v1/token?grant_type=password",
+      { method: "POST", auth: false, body: { email, password } });
+    if (!out || !out.access_token) throw new Error("That email and password did not work.");
+    keep(out, email);
+    return status();
+  }
+
+  async function refreshToken() {
+    const s = load();
+    if (!s || !s.refresh) throw new Error("Sign in to sync again.");
+    const out = await call("/auth/v1/token?grant_type=refresh_token",
+      { method: "POST", auth: false, body: { refresh_token: s.refresh } });
+    if (!out || !out.access_token) throw new Error("Sign in to sync again.");
+    keep(out, s.email);
+  }
+
+  function disconnect() {
+    save(null);
+  }
+
+  /* ---------- merging two devices ----------
+     Both sides are kept: entries are unioned by id, and anything either
+     device deleted stays deleted. When the same entry exists on both,
+     the device that saved more recently wins. */
+  const LISTS = [["tasks"], ["goals"], ["food", "logs"], ["exercise", "logs"], ["finance", "expenses"]];
+
+  const at = (doc, path) => path.reduce((o, k) => (o && o[k]) || null, doc);
+  const setAt = (doc, path, val) => {
+    let o = doc;
+    for (let i = 0; i < path.length - 1; i++) { o[path[i]] = o[path[i]] || {}; o = o[path[i]]; }
+    o[path[path.length - 1]] = val;
+  };
+
+  function merge(local, remote) {
+    if (!remote) return local;
+    if (!local) return remote;
+    const localNewer = (local.updatedAt || 0) >= (remote.updatedAt || 0);
+    const win = JSON.parse(JSON.stringify(localNewer ? local : remote));
+    const lose = localNewer ? remote : local;
+
+    const tombs = Object.assign({}, (lose.meta || {}).deleted, (win.meta || {}).deleted);
+    win.meta = win.meta || {};
+    win.meta.deleted = tombs;
+
+    LISTS.forEach(path => {
+      const a = at(win, path) || [];
+      const b = at(lose, path) || [];
+      const byId = new Map();
+      b.forEach(x => { if (x && x.id) byId.set(x.id, x); });
+      a.forEach(x => { if (x && x.id) byId.set(x.id, x); });   // the winner overwrites
+      setAt(win, path, Array.from(byId.values()).filter(x => !tombs[x.id]));
+    });
+
+    /* moods are one per date rather than per id */
+    const moods = new Map();
+    ((lose.personal || {}).moods || []).forEach(m => moods.set(m.date, m));
+    ((win.personal || {}).moods || []).forEach(m => moods.set(m.date, m));
+    win.personal = win.personal || {};
+    win.personal.moods = Array.from(moods.values()).sort((x, y) => String(x.date).localeCompare(String(y.date)));
+
+    return win;
+  }
+
+  /* ---------- the round trip ---------- */
+  async function pull() {
+    const s = load();
+    const rows = await call(`/rest/v1/${TABLE}?id=eq.${encodeURIComponent(s.uid)}&select=doc,updated_at`);
+    return rows && rows.length ? rows[0].doc : null;
+  }
+
+  async function push(doc) {
+    const s = load();
+    await call(`/rest/v1/${TABLE}`, {
+      method: "POST",
+      headers: { "Prefer": "resolution=merge-duplicates,return=minimal" },
+      body: [{ id: s.uid, doc, updated_at: new Date().toISOString() }]
+    });
+  }
+
+  /* Pull, merge with what is here, save both ways. Safe to call often —
+     overlapping calls share one round trip. */
+  function run(opts) {
+    if (inFlight) return inFlight;
+    inFlight = (async () => {
+      const s = load();
+      if (!configured() || !s || !s.token) return { skipped: true };
+      const local = Store.get();
+      if (!local) return { skipped: true };
+
+      try {
+        if (s.expires && Date.now() > s.expires - 60000) await refreshToken();
+
+        let remote = null;
+        try {
+          remote = await pull();
+        } catch (e) {
+          if (e.status === 401) { await refreshToken(); remote = await pull(); }
+          else throw e;
+        }
+
+        const merged = merge(local, remote);
+        merged.updatedAt = Date.now();
+        await push(merged);
+        Store.replace(merged);
+
+        const next = load();
+        next.lastSync = new Date().toISOString();
+        next.error = null;
+        save(next);
+        return { ok: true, merged };
+      } catch (e) {
+        const next = load();
+        if (next) { next.error = e.message; save(next); }
+        if (opts && opts.loud) throw e;
+        return { ok: false, error: e.message };
+      }
+    })().finally(() => { inFlight = null; });
+    return inFlight;
+  }
+
+  /* a quiet push a few seconds after the last change */
+  function schedule() {
+    if (!status().connected) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => run(), 4000);
+  }
+
+  return { configured, status, onChange, signUp, signIn, disconnect, run, schedule, merge };
 })();
 
 /* ============================================================
@@ -3392,7 +3776,7 @@ const ViewHome = (function () {
       .sort((a, b2) => new Date(a.due) - new Date(b2.due)).slice(0, 4);
 
     const next = Engine.tasksForToday(user)
-      .filter(t2 => !t2.done)
+      .filter(t2 => !Engine.taskDone(t2, Store.todayISO()))
       .sort((a, c) => String(a.time || "99:99").localeCompare(String(c.time || "99:99")))
       .slice(0, 5);
 
@@ -3495,10 +3879,7 @@ const ViewHome = (function () {
     };
     $$("[data-go]").forEach(b => b.onclick = () => App.go(b.dataset.go));
     $$("[data-tick]").forEach(b => b.onclick = () => {
-      Store.update(u => {
-        const t = u.tasks.find(x => x.id === b.dataset.tick);
-        if (t) { t.done = true; t.doneAt = new Date().toISOString(); }
-      });
+      Store.update(u => Engine.toggleTask(u, b.dataset.tick, Store.todayISO()));
       UI.toast("Ticked off");
       App.refresh();
     });
@@ -3537,8 +3918,8 @@ const ViewPlanner = (function () {
     ensureState();
     const p = Engine.progress(user, selected);
     const list = Engine.tasksForDate(user, selected);
-    const open = list.filter(t => !t.done).sort(byTime);
-    const done = list.filter(t => t.done).sort(byTime);
+    const open = list.filter(t => !Engine.taskDone(t, selected)).sort(byTime);
+    const done = list.filter(t => Engine.taskDone(t, selected)).sort(byTime);
     const busy = Engine.busyBlock(user.profile);
     const isToday = selected === today();
     const isPast = selected < today();
@@ -3554,8 +3935,9 @@ const ViewPlanner = (function () {
             <p class="card-sub">${UI.prettyDate(selected)} · ${p.done}/${p.total} done</p>
           </div>
           <div class="row" style="flex:0 0 auto">
-            <button class="btn btn-primary btn-sm" id="btn-add-task">${UI.icon("plus")} New task</button>
-            ${isPast ? "" : `<button class="btn btn-sm" id="btn-regen" title="Rebuild the generated part of this day">${UI.icon("refresh")} Rebuild</button>`}
+            <button class="btn btn-primary btn-sm" id="btn-add-task" style="flex:0 0 auto">${UI.icon("plus", 15)} New task</button>
+            ${isPast ? "" : `<button class="btn btn-sm" id="btn-regen" style="flex:0 0 auto" title="Rebuild the generated part of this day">${UI.icon("refresh", 15)} Rebuild</button>`}
+            ${list.length ? `<button class="btn btn-sm btn-danger" id="btn-clear-day" style="flex:0 0 auto" title="Remove everything from this day">${UI.icon("trash", 15)} Clear day</button>` : ""}
           </div>
         </div>
         <div class="bigbar"><span style="width:${p.pct}%"></span></div>
@@ -3619,17 +4001,30 @@ const ViewPlanner = (function () {
 
   const byTime = (a, b) => String(a.time || "99:99").localeCompare(String(b.time || "99:99"));
 
+  const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  function repeatLabel(days) {
+    if (!days || !days.length) return "";
+    if (days.length === 7) return "every day";
+    const sorted = days.slice().sort();
+    if (sorted.join() === "1,2,3,4,5") return "weekdays";
+    if (sorted.join() === "0,6") return "weekends";
+    return sorted.map(d => DOW[d]).join(" ");
+  }
+
   function row(t) {
-    const days = t.deadline ? UI.daysBetween(t.deadline) : null;
-    const late = days !== null && days < 0 && !t.done;
-    return `<div class="task ${t.done ? "is-done" : ""}">
-      <button class="tick ${t.done ? "is-done" : ""}" data-tick="${t.id}" aria-label="Toggle done">${UI.icon("check")}</button>
+    const repeats = Engine.isRepeating(t);
+    const isDone = Engine.taskDone(t, selected);
+    const days = !repeats && t.deadline ? UI.daysBetween(t.deadline) : null;
+    const late = days !== null && days < 0 && !isDone;
+    return `<div class="task ${isDone ? "is-done" : ""}">
+      <button class="tick ${isDone ? "is-done" : ""}" data-tick="${t.id}" aria-label="Toggle done">${UI.icon("check", 13)}</button>
       <div class="task-main">
         <div class="task-title">${esc(t.title)}</div>
         <div class="task-meta">
           ${t.time ? `<span class="tag">${UI.timeLabel(t.time)}${t.endTime ? "–" + UI.timeLabel(t.endTime) : ""}</span>` : ""}
           ${UI.priTag(t.priority)}
-          ${t.deadline && !(t.auto && days === 0)
+          ${repeats ? `<span class="tag tag-repeat">${UI.icon("refresh", 11)} ${repeatLabel(t.repeat)}</span>` : ""}
+          ${!repeats && t.deadline && !(t.auto && days === 0)
             ? `<span class="tag ${late ? "tag-late" : ""}">${late ? `${Math.abs(days)}d overdue` : days === 0 ? "due today" : `${days}d left`}</span>` : ""}
           ${t.auto ? "" : `<span class="tag tag-mine">yours</span>`}
         </div>
@@ -3648,23 +4043,34 @@ const ViewPlanner = (function () {
       { key: "title", label: "What do you have to do?", value: existing ? existing.title : "", required: true, placeholder: "e.g. Finish the assignment" },
       { key: "priority", label: "Priority", type: "chips", value: existing ? existing.priority : "medium",
         options: [{ value: "high", label: "High" }, { value: "medium", label: "Medium" }, { value: "low", label: "Low" }] },
+      { key: "repeat", label: "Repeat on", type: "weekdays", value: existing ? (existing.repeat || []) : [],
+        help: "Leave all off for a one-off task. Pick days and it comes back every one of them." },
       { key: "deadline", label: "Deadline", type: "date", value: existing ? existing.deadline : selected, required: true,
-        help: "It stays on your list until you tick it done." },
+        help: "Ignored for a repeating task. Otherwise it stays on your list until you tick it done." },
       { key: "time", label: "Time of day (optional)", type: "time", value: existing ? existing.time : "" }
     ], { okText: isNew ? "Add task" : "Save changes" });
     if (!vals) return;
 
     Store.update(u => {
+      const repeat = vals.repeat || [];
       if (isNew) {
         u.tasks.push({
           id: Store.uid(), title: vals.title, priority: vals.priority || "medium",
           deadline: vals.deadline, date: vals.deadline, time: vals.time || "", endTime: "",
           minutes: 30, tag: "personal", auto: false, done: false, doneAt: null,
+          repeat, startDate: repeat.length ? selected : "", doneOn: {}, skipOn: {},
           createdAt: new Date().toISOString()
         });
       } else {
         const t = u.tasks.find(x => x.id === existing.id);
-        if (t) { t.title = vals.title; t.priority = vals.priority || t.priority; t.deadline = vals.deadline; t.time = vals.time || ""; }
+        if (t) {
+          t.title = vals.title;
+          t.priority = vals.priority || t.priority;
+          t.deadline = vals.deadline;
+          t.time = vals.time || "";
+          if (repeat.length && !Engine.isRepeating(t)) { t.startDate = selected; t.doneOn = {}; t.skipOn = {}; }
+          t.repeat = repeat;
+        }
       }
     });
     UI.toast(isNew ? "Task added" : "Task updated");
@@ -3702,14 +4108,21 @@ const ViewPlanner = (function () {
     };
 
     $$("[data-tick]").forEach(b => b.onclick = () => {
-      Store.update(u => {
-        const t = u.tasks.find(x => x.id === b.dataset.tick);
-        if (!t) return;
-        t.done = !t.done;
-        t.doneAt = t.done ? new Date().toISOString() : null;
-      });
+      Store.update(u => Engine.toggleTask(u, b.dataset.tick, selected));
       App.refresh();
     });
+
+    const clear = $("#btn-clear-day");
+    if (clear) clear.onclick = async () => {
+      const n = Engine.tasksForDate(Store.get(), selected).length;
+      const ok = await UI.confirm("Clear this day?",
+        `All ${n} task${n === 1 ? "" : "s"} on ${UI.prettyDate(selected)} will be removed. A repeating task is only skipped for this day — it still comes back on its other days.`,
+        "Clear the day");
+      if (!ok) return;
+      Store.update(u => Engine.clearDay(u, selected).forEach(id => Store.forget(id)));
+      UI.toast("Day cleared");
+      App.refresh();
+    };
 
     $$("[data-edit]").forEach(b => b.onclick = () => {
       const t = Store.get().tasks.find(x => x.id === b.dataset.edit);
@@ -3721,7 +4134,7 @@ const ViewPlanner = (function () {
       if (!t) return;
       const ok = await UI.confirm("Delete this task?", `"${t.title}" will be removed from your list.`, "Delete");
       if (!ok) return;
-      Store.update(u => { u.tasks = u.tasks.filter(x => x.id !== b.dataset.del); });
+      Store.update(u => { u.tasks = u.tasks.filter(x => x.id !== b.dataset.del); Store.forget(b.dataset.del); });
       UI.toast("Deleted");
       App.refresh();
     });
@@ -3883,7 +4296,7 @@ const ViewGoals = (function () {
       const g = Store.get().goals.find(x => x.id === b.dataset.del);
       if (!g) return;
       if (!await UI.confirm("Delete this goal?", `"${g.title}" and its countdown will be removed.`, "Delete")) return;
-      Store.update(u => { u.goals = u.goals.filter(x => x.id !== b.dataset.del); });
+      Store.update(u => { u.goals = u.goals.filter(x => x.id !== b.dataset.del); Store.forget(b.dataset.del); });
       UI.toast("Deleted");
       App.refresh();
     });
@@ -4176,7 +4589,7 @@ const ViewFood = (function () {
     }
 
     $$("[data-dellog]").forEach(b => b.onclick = () => {
-      Store.update(u => { u.food.logs = u.food.logs.filter(l => l.id !== b.dataset.dellog); });
+      Store.update(u => { u.food.logs = u.food.logs.filter(l => l.id !== b.dataset.dellog); Store.forget(b.dataset.dellog); });
       App.refresh();
     });
   }
@@ -4342,7 +4755,7 @@ const ViewExercise = (function () {
     }
 
     $$("[data-dellog]").forEach(b => b.onclick = () => {
-      Store.update(u => { u.exercise.logs = u.exercise.logs.filter(l => l.id !== b.dataset.dellog); });
+      Store.update(u => { u.exercise.logs = u.exercise.logs.filter(l => l.id !== b.dataset.dellog); Store.forget(b.dataset.dellog); });
       App.refresh();
     });
   }
@@ -4571,7 +4984,7 @@ const ViewFinance = (function () {
     if (add) add.onclick = () => expenseDialog(Store.get());
 
     $$("[data-delexp]").forEach(b2 => b2.onclick = () => {
-      Store.update(u => { u.finance.expenses = u.finance.expenses.filter(e => e.id !== b2.dataset.delexp); });
+      Store.update(u => { u.finance.expenses = u.finance.expenses.filter(e => e.id !== b2.dataset.delexp); Store.forget(b2.dataset.delexp); });
       App.refresh();
     });
   }
@@ -4662,6 +5075,8 @@ const ViewPersonal = (function () {
         ${UI.insightBlock(Engine.insights.personal(user))}
       </div>
 
+      ${syncCard()}
+
       <div class="card">
         <div class="card-head"><div><h3>Account</h3><p class="card-sub">Signed in as ${esc(user.username)}</p></div></div>
         <div class="row">
@@ -4675,6 +5090,67 @@ const ViewPersonal = (function () {
   }
 
   const occLabel = (o) => ({ student: "Student", employed: "Employed", freelancer: "Freelancer", none: "Between things" }[o] || "");
+
+  /* ---------- same account on every device ---------- */
+  function syncCard() {
+    const st = Sync.status();
+
+    if (!st.configured) {
+      return `<div class="card">
+        <div class="card-head"><div><h3>Same account on your phone and computer</h3>
+          <p class="card-sub">Not switched on yet</p></div></div>
+        <p class="card-sub" style="line-height:1.65">
+          Right now every browser keeps its own copy, which is why your phone and your
+          computer do not see each other. Turning that into one shared account needs
+          somewhere online to keep the data — free, and about five minutes to set up.
+          The four steps are written at the top of <strong>assets/js/config.js</strong>,
+          with the database snippet in <strong>SYNC-SETUP.md</strong>.
+        </p>
+        <p class="card-sub" style="margin-top:12px">Until then, <strong>Download my data</strong>
+          below moves everything across by hand.</p>
+      </div>`;
+    }
+
+    if (!st.connected) {
+      return `<div class="card">
+        <div class="card-head"><div><h3>Same account on your phone and computer</h3>
+          <p class="card-sub">Sign in once here, then the same on your other device</p></div></div>
+        <label class="field"><span>Email</span><input type="text" id="sync-email" placeholder="you@example.com"></label>
+        <label class="field"><span>Sync password</span><input type="password" id="sync-pass" placeholder="At least 6 characters">
+          <small class="sub">This is separate from the password you use to open the app.</small></label>
+        <p class="form-msg" id="sync-msg"></p>
+        <div class="row">
+          <button class="btn btn-primary" id="sync-create" style="flex:0 0 auto">Create sync account</button>
+          <button class="btn" id="sync-connect" style="flex:0 0 auto">I already have one</button>
+        </div>
+      </div>`;
+    }
+
+    return `<div class="card">
+      <div class="card-head">
+        <div><h3>Syncing across your devices</h3>
+          <p class="card-sub">${esc(st.email)}${st.lastSync ? " · last synced " + timeAgo(st.lastSync) : ""}</p></div>
+        <span class="tag tag-mine">on</span>
+      </div>
+      ${st.error ? `<p class="form-msg">${esc(st.error)}</p>` : ""}
+      <p class="card-sub" style="line-height:1.65">Open the app on your other device, come to this
+        tab and sign in with the same email and sync password. Both devices then share one account —
+        changes on either show up on the other.</p>
+      <div class="row" style="margin-top:14px">
+        <button class="btn btn-primary" id="sync-now" style="flex:0 0 auto">${UI.icon("refresh", 15)} Sync now</button>
+        <button class="btn" id="sync-off" style="flex:0 0 auto">Disconnect</button>
+      </div>
+    </div>`;
+  }
+
+  function timeAgo(iso) {
+    const mins = Math.round((Date.now() - new Date(iso)) / 60000);
+    if (mins < 1) return "just now";
+    if (mins < 60) return mins + " min ago";
+    const h = Math.round(mins / 60);
+    if (h < 24) return h + (h === 1 ? " hour ago" : " hours ago");
+    return UI.prettyDate(iso);
+  }
 
   function mount(user) {
     $("#btn-edit-profile").onclick = async () => {
@@ -4755,6 +5231,55 @@ const ViewPersonal = (function () {
       UI.toast("Noted");
       App.refresh();
     });
+
+    /* ---------- sync ---------- */
+    const syncMsg = () => $("#sync-msg");
+    async function connect(kind) {
+      const email = ($("#sync-email").value || "").trim();
+      const pass = $("#sync-pass").value || "";
+      const btn = kind === "create" ? $("#sync-create") : $("#sync-connect");
+      const label = btn.textContent;
+      syncMsg().className = "form-msg";
+      syncMsg().textContent = "";
+      btn.disabled = true; btn.textContent = kind === "create" ? "Creating…" : "Connecting…";
+      try {
+        if (kind === "create") await Sync.signUp(email, pass);
+        else await Sync.signIn(email, pass);
+        await Sync.run({ loud: true });
+        UI.toast("Devices are linked");
+        App.refresh();
+      } catch (e) {
+        syncMsg().textContent = e.message;
+        btn.disabled = false; btn.textContent = label;
+      }
+    }
+    if ($("#sync-create")) $("#sync-create").onclick = () => connect("create");
+    if ($("#sync-connect")) $("#sync-connect").onclick = () => connect("connect");
+
+    if ($("#sync-now")) $("#sync-now").onclick = async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      const was = btn.innerHTML;
+      btn.textContent = "Syncing…";
+      try {
+        await Sync.run({ loud: true });
+        UI.toast("Up to date");
+      } catch (err) {
+        UI.toast(err.message);
+      }
+      btn.disabled = false; btn.innerHTML = was;
+      App.refresh();
+    };
+
+    if ($("#sync-off")) $("#sync-off").onclick = async () => {
+      const ok = await UI.confirm("Disconnect this device?",
+        "This device keeps its copy of everything and stops sending changes up. Your other devices are untouched.",
+        "Disconnect");
+      if (!ok) return;
+      Sync.disconnect();
+      UI.toast("Disconnected");
+      App.refresh();
+    };
 
     $("#btn-chpass").onclick = async () => {
       const vals = await UI.modal("Change password", [
@@ -4880,6 +5405,10 @@ const App = (function () {
 
   function enterApp(user) {
     if (!user.onboarded) { Auth.startOnboarding(user, enterApp); return; }
+    /* pull anything the other device changed, then carry on */
+    if (typeof Sync !== "undefined" && Sync.status().connected) {
+      Sync.run().then(res => { if (res && res.ok) refresh(); });
+    }
     /* build today's plan if this is the first visit of the day */
     Store.update(u => { Engine.ensureTodayPlan(u); });
     $("#screen-auth").classList.add("is-hidden");
@@ -4924,6 +5453,9 @@ const App = (function () {
     /* someone left the tab open overnight — rebuild for the new day */
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState !== "visible" || !Store.get()) return;
+      if (typeof Sync !== "undefined" && Sync.status().connected) {
+        Sync.run().then(res => { if (res && res.ok) refresh(); });
+      }
       if (Store.get().meta.lastPlanDate !== Store.todayISO()) {
         Store.update(u => { Engine.ensureTodayPlan(u); });
         refresh();

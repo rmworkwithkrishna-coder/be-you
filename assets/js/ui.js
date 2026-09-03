@@ -135,6 +135,17 @@ const UI = (function () {
             `<option value="${esc(o.value)}" ${String(o.value) === String(f.value) ? "selected" : ""}>${esc(o.label)}</option>`).join("") + `</select>`;
         } else if (f.type === "textarea") {
           html += `<textarea id="${id}" placeholder="${esc(f.placeholder || "")}">${esc(f.value || "")}</textarea>`;
+        } else if (f.type === "weekdays") {
+          const on = Array.isArray(f.value) ? f.value : [];
+          html += `<div class="choices days" id="${id}" data-days="${esc(f.key)}">` +
+            ["S","M","T","W","T","F","S"].map((d, i) =>
+              `<button type="button" class="choice day ${on.indexOf(i) !== -1 ? "is-on" : ""}" data-dow="${i}"
+                 aria-label="${DAYS[i]}">${d}</button>`).join("") + `</div>`;
+          html += `<div class="row" style="margin-top:8px">
+            <button type="button" class="btn btn-sm" data-preset="daily" style="flex:0 0 auto">Every day</button>
+            <button type="button" class="btn btn-sm" data-preset="weekdays" style="flex:0 0 auto">Weekdays</button>
+            <button type="button" class="btn btn-sm" data-preset="none" style="flex:0 0 auto">No repeat</button>
+          </div>`;
         } else if (f.type === "chips") {
           html += `<div class="choices" id="${id}" data-chips="${esc(f.key)}">` + f.options.map(o =>
             `<button type="button" class="choice ${String(o.value) === String(f.value) ? "is-on" : ""}" data-val="${esc(o.value)}">${esc(o.label)}</button>`).join("") + `</div>`;
@@ -157,6 +168,32 @@ const UI = (function () {
 
       const chipState = {};
       fields.filter(f => f.type === "chips").forEach(f => { chipState[f.key] = f.value; });
+
+      const dayState = {};
+      fields.filter(f => f.type === "weekdays").forEach(f => {
+        dayState[f.key] = Array.isArray(f.value) ? f.value.slice() : [];
+      });
+      $$("[data-days]", box).forEach(group => {
+        const key = group.dataset.days;
+        const paint = () => $$(".day", group).forEach(d =>
+          d.classList.toggle("is-on", dayState[key].indexOf(Number(d.dataset.dow)) !== -1));
+        group.addEventListener("click", (e) => {
+          const btn = e.target.closest(".day");
+          if (!btn) return;
+          const dow = Number(btn.dataset.dow);
+          const at = dayState[key].indexOf(dow);
+          if (at === -1) dayState[key].push(dow); else dayState[key].splice(at, 1);
+          paint();
+        });
+        const presets = group.nextElementSibling;
+        if (presets) presets.addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-preset]");
+          if (!btn) return;
+          dayState[key] = btn.dataset.preset === "daily" ? [0, 1, 2, 3, 4, 5, 6]
+                        : btn.dataset.preset === "weekdays" ? [1, 2, 3, 4, 5] : [];
+          paint();
+        });
+      });
       $$("[data-chips]", box).forEach(group => {
         group.addEventListener("click", (e) => {
           const btn = e.target.closest(".choice");
@@ -179,6 +216,7 @@ const UI = (function () {
         const out = {};
         for (const f of fields) {
           if (f.type === "chips") { out[f.key] = chipState[f.key] || ""; }
+          else if (f.type === "weekdays") { out[f.key] = (dayState[f.key] || []).slice().sort(); }
           else {
             const node = $("#mf-" + f.key, box);
             out[f.key] = f.type === "number" ? (node.value === "" ? null : Number(node.value)) : node.value.trim();

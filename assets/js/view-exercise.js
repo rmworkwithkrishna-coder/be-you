@@ -156,7 +156,7 @@ const ViewExercise = (function () {
     }
 
     $$("[data-dellog]").forEach(b => b.onclick = () => {
-      Store.update(u => { u.exercise.logs = u.exercise.logs.filter(l => l.id !== b.dataset.dellog); });
+      Store.update(u => { u.exercise.logs = u.exercise.logs.filter(l => l.id !== b.dataset.dellog); Store.forget(b.dataset.dellog); });
       App.refresh();
     });
   }

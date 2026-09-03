@@ -61,6 +61,10 @@ const App = (function () {
 
   function enterApp(user) {
     if (!user.onboarded) { Auth.startOnboarding(user, enterApp); return; }
+    /* pull anything the other device changed, then carry on */
+    if (typeof Sync !== "undefined" && Sync.status().connected) {
+      Sync.run().then(res => { if (res && res.ok) refresh(); });
+    }
     /* build today's plan if this is the first visit of the day */
     Store.update(u => { Engine.ensureTodayPlan(u); });
     $("#screen-auth").classList.add("is-hidden");
@@ -105,6 +109,9 @@ const App = (function () {
     /* someone left the tab open overnight — rebuild for the new day */
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState !== "visible" || !Store.get()) return;
+      if (typeof Sync !== "undefined" && Sync.status().connected) {
+        Sync.run().then(res => { if (res && res.ok) refresh(); });
+      }
       if (Store.get().meta.lastPlanDate !== Store.todayISO()) {
         Store.update(u => { Engine.ensureTodayPlan(u); });
         refresh();

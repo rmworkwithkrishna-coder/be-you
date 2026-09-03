@@ -68,6 +68,13 @@ countdowns to your nearest goal deadlines, what you have eaten and burned today,
 three most urgent pieces of advice pulled from every other tab.
 
 ### Planner
+**Clear day** empties whichever day you are looking at in one go — a repeating task
+is only skipped for that date, never deleted from its other days.
+
+**Repeating tasks.** When adding a task, pick the weekdays it should come back on
+(or use Every day / Weekdays). It is stored once, appears on every one of those days,
+and each day's tick is remembered separately — so ticking Monday leaves Wednesday open.
+
 A month calendar sits at the top. Each day shows a small ring — how much of that
 day you finished — and an amber dot when a goal falls due. Tap any day to see it:
 past days show what was actually planned and ticked, today is the working view,
@@ -167,6 +174,7 @@ assets/js/ui.js            DOM helpers, modal, toast, date and money formatting
 assets/js/engine.js        plan generation, parsers, calorie targets, budget, advice rules
 assets/js/barcode.js       barcode validation, product lookup, camera scanning
 assets/js/vault.js         durable storage: localStorage mirrored into IndexedDB
+assets/js/sync.js          cross-device sync over Supabase REST, with merge
 assets/js/google-auth.js   Google Identity Services sign-in
 assets/js/config.js        the one file you edit — your Google client ID
 assets/js/auth.js          login, signup, the onboarding questionnaire
@@ -209,9 +217,26 @@ Three things now prevent that:
 - **A save that genuinely fails is reported.** Sign-up refuses rather than
   pretending, and a red banner explains what to change.
 
-Storage still lives in one browser, so your phone and your laptop hold separate
-accounts. Cross-device sync needs a server; **Download my data** in Personal is
-the manual version.
+## The same account on your phone and your computer
+
+Storage lives in one browser, so on its own the app cannot show your phone and your
+computer the same data — there is nothing in between them. **SYNC-SETUP.md** sets that
+up with a free Supabase project: one table, one SQL snippet, two values pasted into
+`config.js`. About five minutes, done once.
+
+With it configured, **Personal → Same account on your phone and computer** takes an
+email and a sync password. Do that on both devices and they share one account. Syncing
+happens when the app opens, when you return to the tab, and a few seconds after any
+change.
+
+Both sides are kept when two devices have diverged: entries are unioned by id, so
+anything added anywhere survives, deletions are recorded as tombstones so they stay
+deleted, and when the same entry was edited in both places the more recent save wins.
+
+The `anon` key is safe to publish — the row-level security policies in the setup mean
+an anonymous caller can read nothing. Never publish the `service_role` key.
+
+Without the setup, **Download my data** in Personal moves an account across by hand.
 
 ## About the login
 

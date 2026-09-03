@@ -151,7 +151,7 @@ const ViewGoals = (function () {
       const g = Store.get().goals.find(x => x.id === b.dataset.del);
       if (!g) return;
       if (!await UI.confirm("Delete this goal?", `"${g.title}" and its countdown will be removed.`, "Delete")) return;
-      Store.update(u => { u.goals = u.goals.filter(x => x.id !== b.dataset.del); });
+      Store.update(u => { u.goals = u.goals.filter(x => x.id !== b.dataset.del); Store.forget(b.dataset.del); });
       UI.toast("Deleted");
       App.refresh();
     });

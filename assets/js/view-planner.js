@@ -18,8 +18,8 @@ const ViewPlanner = (function () {
     ensureState();
     const p = Engine.progress(user, selected);
     const list = Engine.tasksForDate(user, selected);
-    const open = list.filter(t => !t.done).sort(byTime);
-    const done = list.filter(t => t.done).sort(byTime);
+    const open = list.filter(t => !Engine.taskDone(t, selected)).sort(byTime);
+    const done = list.filter(t => Engine.taskDone(t, selected)).sort(byTime);
     const busy = Engine.busyBlock(user.profile);
     const isToday = selected === today();
     const isPast = selected < today();
@@ -35,8 +35,9 @@ const ViewPlanner = (function () {
             <p class="card-sub">${UI.prettyDate(selected)} · ${p.done}/${p.total} done</p>
           </div>
           <div class="row" style="flex:0 0 auto">
-            <button class="btn btn-primary btn-sm" id="btn-add-task">${UI.icon("plus")} New task</button>
-            ${isPast ? "" : `<button class="btn btn-sm" id="btn-regen" title="Rebuild the generated part of this day">${UI.icon("refresh")} Rebuild</button>`}
+            <button class="btn btn-primary btn-sm" id="btn-add-task" style="flex:0 0 auto">${UI.icon("plus", 15)} New task</button>
+            ${isPast ? "" : `<button class="btn btn-sm" id="btn-regen" style="flex:0 0 auto" title="Rebuild the generated part of this day">${UI.icon("refresh", 15)} Rebuild</button>`}
+            ${list.length ? `<button class="btn btn-sm btn-danger" id="btn-clear-day" style="flex:0 0 auto" title="Remove everything from this day">${UI.icon("trash", 15)} Clear day</button>` : ""}
           </div>
         </div>
         <div class="bigbar"><span style="width:${p.pct}%"></span></div>
@@ -100,17 +101,30 @@ const ViewPlanner = (function () {
 
   const byTime = (a, b) => String(a.time || "99:99").localeCompare(String(b.time || "99:99"));
 
+  const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  function repeatLabel(days) {
+    if (!days || !days.length) return "";
+    if (days.length === 7) return "every day";
+    const sorted = days.slice().sort();
+    if (sorted.join() === "1,2,3,4,5") return "weekdays";
+    if (sorted.join() === "0,6") return "weekends";
+    return sorted.map(d => DOW[d]).join(" ");
+  }
+
   function row(t) {
-    const days = t.deadline ? UI.daysBetween(t.deadline) : null;
-    const late = days !== null && days < 0 && !t.done;
-    return `<div class="task ${t.done ? "is-done" : ""}">
-      <button class="tick ${t.done ? "is-done" : ""}" data-tick="${t.id}" aria-label="Toggle done">${UI.icon("check")}</button>
+    const repeats = Engine.isRepeating(t);
+    const isDone = Engine.taskDone(t, selected);
+    const days = !repeats && t.deadline ? UI.daysBetween(t.deadline) : null;
+    const late = days !== null && days < 0 && !isDone;
+    return `<div class="task ${isDone ? "is-done" : ""}">
+      <button class="tick ${isDone ? "is-done" : ""}" data-tick="${t.id}" aria-label="Toggle done">${UI.icon("check", 13)}</button>
       <div class="task-main">
         <div class="task-title">${esc(t.title)}</div>
         <div class="task-meta">
           ${t.time ? `<span class="tag">${UI.timeLabel(t.time)}${t.endTime ? "–" + UI.timeLabel(t.endTime) : ""}</span>` : ""}
           ${UI.priTag(t.priority)}
-          ${t.deadline && !(t.auto && days === 0)
+          ${repeats ? `<span class="tag tag-repeat">${UI.icon("refresh", 11)} ${repeatLabel(t.repeat)}</span>` : ""}
+          ${!repeats && t.deadline && !(t.auto && days === 0)
             ? `<span class="tag ${late ? "tag-late" : ""}">${late ? `${Math.abs(days)}d overdue` : days === 0 ? "due today" : `${days}d left`}</span>` : ""}
           ${t.auto ? "" : `<span class="tag tag-mine">yours</span>`}
         </div>
@@ -129,23 +143,34 @@ const ViewPlanner = (function () {
       { key: "title", label: "What do you have to do?", value: existing ? existing.title : "", required: true, placeholder: "e.g. Finish the assignment" },
       { key: "priority", label: "Priority", type: "chips", value: existing ? existing.priority : "medium",
         options: [{ value: "high", label: "High" }, { value: "medium", label: "Medium" }, { value: "low", label: "Low" }] },
+      { key: "repeat", label: "Repeat on", type: "weekdays", value: existing ? (existing.repeat || []) : [],
+        help: "Leave all off for a one-off task. Pick days and it comes back every one of them." },
       { key: "deadline", label: "Deadline", type: "date", value: existing ? existing.deadline : selected, required: true,
-        help: "It stays on your list until you tick it done." },
+        help: "Ignored for a repeating task. Otherwise it stays on your list until you tick it done." },
       { key: "time", label: "Time of day (optional)", type: "time", value: existing ? existing.time : "" }
     ], { okText: isNew ? "Add task" : "Save changes" });
     if (!vals) return;
 
     Store.update(u => {
+      const repeat = vals.repeat || [];
       if (isNew) {
         u.tasks.push({
           id: Store.uid(), title: vals.title, priority: vals.priority || "medium",
           deadline: vals.deadline, date: vals.deadline, time: vals.time || "", endTime: "",
           minutes: 30, tag: "personal", auto: false, done: false, doneAt: null,
+          repeat, startDate: repeat.length ? selected : "", doneOn: {}, skipOn: {},
           createdAt: new Date().toISOString()
         });
       } else {
         const t = u.tasks.find(x => x.id === existing.id);
-        if (t) { t.title = vals.title; t.priority = vals.priority || t.priority; t.deadline = vals.deadline; t.time = vals.time || ""; }
+        if (t) {
+          t.title = vals.title;
+          t.priority = vals.priority || t.priority;
+          t.deadline = vals.deadline;
+          t.time = vals.time || "";
+          if (repeat.length && !Engine.isRepeating(t)) { t.startDate = selected; t.doneOn = {}; t.skipOn = {}; }
+          t.repeat = repeat;
+        }
       }
     });
     UI.toast(isNew ? "Task added" : "Task updated");
@@ -183,14 +208,21 @@ const ViewPlanner = (function () {
     };
 
     $$("[data-tick]").forEach(b => b.onclick = () => {
-      Store.update(u => {
-        const t = u.tasks.find(x => x.id === b.dataset.tick);
-        if (!t) return;
-        t.done = !t.done;
-        t.doneAt = t.done ? new Date().toISOString() : null;
-      });
+      Store.update(u => Engine.toggleTask(u, b.dataset.tick, selected));
       App.refresh();
     });
+
+    const clear = $("#btn-clear-day");
+    if (clear) clear.onclick = async () => {
+      const n = Engine.tasksForDate(Store.get(), selected).length;
+      const ok = await UI.confirm("Clear this day?",
+        `All ${n} task${n === 1 ? "" : "s"} on ${UI.prettyDate(selected)} will be removed. A repeating task is only skipped for this day — it still comes back on its other days.`,
+        "Clear the day");
+      if (!ok) return;
+      Store.update(u => Engine.clearDay(u, selected).forEach(id => Store.forget(id)));
+      UI.toast("Day cleared");
+      App.refresh();
+    };
 
     $$("[data-edit]").forEach(b => b.onclick = () => {
       const t = Store.get().tasks.find(x => x.id === b.dataset.edit);
@@ -202,7 +234,7 @@ const ViewPlanner = (function () {
       if (!t) return;
       const ok = await UI.confirm("Delete this task?", `"${t.title}" will be removed from your list.`, "Delete");
       if (!ok) return;
-      Store.update(u => { u.tasks = u.tasks.filter(x => x.id !== b.dataset.del); });
+      Store.update(u => { u.tasks = u.tasks.filter(x => x.id !== b.dataset.del); Store.forget(b.dataset.del); });
       UI.toast("Deleted");
       App.refresh();
     });

@@ -1,0 +1,27 @@
+# Paper Edit Studio for a team: the app + Caddy, which gets and renews the HTTPS certificate for you.
+# Set STUDIO_DOMAIN (and optionally FOOTAGE_DIR) in a .env file next to this one. See DEPLOY.md.
+services:
+  studio:
+    build: .
+    restart: unless-stopped
+    volumes:
+      - ./data:/data                              # accounts, settings, projects, thumbnails, uploads
+      - ${FOOTAGE_DIR:-./footage}:/footage        # optional: a big drive holding footage folders
+    # no ports here: only Caddy can reach the app
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - STUDIO_DOMAIN=${STUDIO_DOMAIN:?Set STUDIO_DOMAIN in .env, e.g. studio.yourcompany.com}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - studio
+
+volumes:
+  caddy_data:

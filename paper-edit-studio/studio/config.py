@@ -10,6 +10,8 @@ from pathlib import Path
 
 DATA_DIR = Path(os.environ.get("STUDIO_DATA", Path(__file__).resolve().parent.parent / "data"))
 SETTINGS_FILE = DATA_DIR / "settings.json"
+# On a shared server: the folder (or mounted drive) footage folders must live in. Blank = anywhere.
+FOOTAGE_ROOT = os.environ.get("STUDIO_FOOTAGE_ROOT", "")
 
 SECRET_KEYS = ("gemini_api_key", "openai_api_key", "deepgram_api_key", "anthropic_api_key", "assemblyai_api_key")
 

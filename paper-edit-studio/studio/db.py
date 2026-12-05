@@ -60,7 +60,22 @@ def conn() -> sqlite3.Connection:
             _conn.execute("PRAGMA journal_mode=WAL")
             _conn.execute("PRAGMA foreign_keys=ON")
             _conn.executescript(SCHEMA)
+            _migrate(_conn)
         return _conn
+
+
+MIGRATIONS = [
+    ("projects", "created_by", "INTEGER"),
+    ("paper_edits", "created_by", "INTEGER"),
+]
+
+
+def _migrate(c):
+    for table, col, typ in MIGRATIONS:
+        cols = {r[1] for r in c.execute(f"PRAGMA table_info({table})")}
+        if col not in cols:
+            c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
+    c.commit()
 
 
 def _row(r):

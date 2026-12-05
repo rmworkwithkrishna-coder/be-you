@@ -53,6 +53,11 @@ def test_full_pipeline():
     (footage / "notes.txt").write_text("not a video")
 
     c = TestClient(app)
+    assert c.get("/api/projects").status_code == 401  # nothing without signing in
+    assert c.get("/api/auth/me").json()["needs_setup"] is True
+    r = c.post("/api/auth/setup", json={"name": "Owner", "email": "owner@example.com", "password": "correct-horse-1"})
+    assert r.status_code == 200, r.text
+    assert c.post("/api/auth/setup", json={"email": "x@example.com", "password": "another-pass-1"}).status_code == 403
     r = c.post("/api/projects", json={"name": "Test shoot", "source_dir": str(footage)})
     assert r.status_code == 200, r.text
     pid = r.json()["id"]
@@ -109,6 +114,39 @@ def test_full_pipeline():
     assert out["beats"][0]["a_roll"] is None and out["warnings"]
     br = out["beats"][0]["b_roll"][0]
     assert br["start"] == 0 and br["end"] <= max(v["duration"] for v in vs)
+
+    # --- team: an editor can work but not see keys, change settings or delete others' projects
+    c.put("/api/settings", json={"gemini_api_key": "secret-key-1234"})
+    assert c.post("/api/users", json={"name": "Ed", "email": "ed@example.com", "password": "short"}).status_code == 400
+    assert c.post("/api/users", json={"name": "Ed", "email": "ed@example.com", "password": "editor-pass-1"}).status_code == 200
+    ed = TestClient(app)
+    assert ed.post("/api/auth/login", json={"email": "ed@example.com", "password": "wrong-password"}).status_code == 401
+    assert ed.post("/api/auth/login", json={"email": "ED@example.com", "password": "editor-pass-1"}).status_code == 200
+    assert ed.get("/api/settings").json()["gemini_api_key"] == "set"
+    assert ed.put("/api/settings", json={"edit_provider": "openai"}).status_code == 403
+    assert ed.get("/api/users").status_code == 403
+    assert ed.delete(f"/api/projects/{pid}").status_code == 403
+    assert len(ed.get(f"/api/projects/{pid}/videos").json()) == 4  # shared library
+    assert ed.get(f"/api/videos/{by['street_wide.mp4']['id']}/thumb").status_code == 200
+
+    # resumable chunked upload into an upload-only project
+    up = ed.post("/api/projects", json={"name": "Uploads"}).json()
+    data = (footage / "street_wide.mp4").read_bytes()
+    q = f"/api/projects/{up['id']}/upload?name=clip.mp4&total={len(data)}"
+    assert ed.put(q + "&offset=0", content=data[:1000]).json() == {"received": 1000, "done": False}
+    assert ed.put(q + "&offset=0", content=data[:1000]).status_code == 409  # wrong offset is refused
+    assert ed.get(q).json()["received"] == 1000  # the browser asks where to resume
+    assert ed.put(q + "&offset=1000", content=data[1000:]).json()["done"] is True
+    assert (Path(up["source_dir"]) / "clip.mp4").read_bytes() == data
+    assert ed.put(f"/api/projects/{up['id']}/upload?name=evil.sh&total=3&offset=0", content=b"abc").status_code == 400
+    assert ed.delete(f"/api/projects/{up['id']}").json()["ok"]  # their own project
+
+    # deactivating signs them out; the last admin can't be removed
+    me_id = c.get("/api/auth/me").json()["user"]["id"]
+    ed_id = next(u["id"] for u in c.get("/api/users").json() if u["email"] == "ed@example.com")
+    c.patch(f"/api/users/{ed_id}", json={"active": False})
+    assert ed.get("/api/projects").status_code == 401
+    assert c.patch(f"/api/users/{me_id}", json={"role": "editor"}).status_code == 400
 
     assert c.delete(f"/api/projects/{pid}").json()["ok"]
     assert (footage / "interview_01.mp4").exists()  # deleting a project never touches the footage

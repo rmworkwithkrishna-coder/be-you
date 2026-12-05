@@ -218,11 +218,11 @@ def _analyze(job):
 
 # ---------------------------------------------------------------- step 4: paper edit
 
-def generate_paper_edit(pid, script, brief):
+def generate_paper_edit(pid, script, brief, user_id=None):
     settings = config.load()
-    pe_id = db.run("INSERT INTO paper_edits(project_id, created_at, provider, model, script, brief, status) "
-                   "VALUES(?,?,?,?,?,?, 'running')",
-                   (pid, db.now(), settings["edit_provider"], settings["edit_model"], script, brief))
+    pe_id = db.run("INSERT INTO paper_edits(project_id, created_at, provider, model, script, brief, status, "
+                   "created_by) VALUES(?,?,?,?,?,?, 'running', ?)",
+                   (pid, db.now(), settings["edit_provider"], settings["edit_model"], script, brief, user_id))
 
     def work():
         try:

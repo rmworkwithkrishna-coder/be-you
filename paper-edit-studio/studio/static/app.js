@@ -10,16 +10,19 @@ async function api(path, opts = {}) {
   const init = { ...opts };
   if (opts.json !== undefined) { init.body = JSON.stringify(opts.json); init.headers = { "Content-Type": "application/json" }; delete init.json; }
   const r = await fetch("/api" + path, init);
+  if (r.status === 401 && !path.startsWith("/auth")) { showAuth(false); throw new Error("Please sign in"); }
   if (!r.ok) { let m = r.statusText; try { m = (await r.json()).detail || m; } catch {} throw new Error(m); }
   return r.json();
 }
 
-const state = { project: null, videos: [], kind: "all", q: "", editId: null, poll: null, settings: null };
+const state = { project: null, videos: [], kind: "all", q: "", editId: null, poll: null, settings: null, user: null };
+const isAdmin = () => state.user && state.user.role === "admin";
 
 function banner(msg) { const b = $("#banner"); b.textContent = msg || ""; b.hidden = !msg; if (msg) setTimeout(() => (b.hidden = true), 8000); }
 
 // ------------------------------------------------------------------ routing
 function route() {
+  if (!state.user) return;
   const m = location.hash.match(/^#\/p\/(\d+)/);
   if (m) openProject(+m[1]); else showHome();
 }
@@ -34,7 +37,7 @@ async function showHome() {
     <div class="project" data-id="${p.id}">
       <h3>${esc(p.name)}</h3>
       <div class="meta">${p.stats.total} clips · ${dur(p.stats.duration)} · ${gb(p.stats.size)}<br>
-        ${p.stats.aroll} A-roll · ${p.stats.broll} B-roll · ${p.stats.analyzed} analysed<br>${esc(p.source_dir)}</div>
+        ${p.stats.aroll} A-roll · ${p.stats.broll} B-roll · ${p.stats.analyzed} analysed<br>${p.created_by_name ? "by " + esc(p.created_by_name) + " · " : ""}${new Date(p.created_at * 1000).toLocaleDateString()}</div>
     </div>`).join("") : `<div class="empty">No projects yet.</div>`;
   $$(".project").forEach((el) => (el.onclick = () => (location.hash = `#/p/${el.dataset.id}`)));
 }
@@ -196,18 +199,56 @@ $("#runAll").onclick = () => run(["ingest", "transcribe", "analyze"]);
 $("#stopBtn").onclick = () => api(`/projects/${state.project.id}/stop`, { method: "POST" });
 $("#toEdit").onclick = () => showTab("edit");
 
-// uploads
-async function uploadFiles(files) {
-  files = [...files]; if (!files.length) return;
-  let done = 0;
-  for (const f of files) {  // one at a time keeps memory flat for multi-GB files
-    $("#uploadProgress").textContent = `Uploading ${done + 1}/${files.length}: ${f.name}`;
-    const fd = new FormData(); fd.append("files", f);
-    try { await fetch(`/api/projects/${state.project.id}/upload`, { method: "POST", body: fd }); done++; }
-    catch (e) { banner(`Upload failed: ${f.name}`); }
+// uploads: 16 MB chunks, 3 files at a time, and each file resumes where it stopped
+const CHUNK = 16 * 1024 * 1024;
+let uploading = false;
+async function uploadOne(f, pid, onProgress) {
+  const q = (extra = "") => `/api/projects/${pid}/upload?name=${encodeURIComponent(f.name)}&total=${f.size}${extra}`;
+  let st = await (await fetch(q())).json();
+  let sent = st.received || 0, tries = 0;
+  while (!st.done) {
+    onProgress(sent);
+    try {
+      const r = await fetch(q(`&offset=${sent}`), { method: "PUT", body: f.slice(sent, sent + CHUNK) });
+      st = await r.json();
+      if (r.status === 409) { sent = st.received; st.done = false; continue; }
+      if (!r.ok) throw new Error(st.detail || r.statusText);
+      sent = st.received; tries = 0;
+    } catch (e) {
+      if (++tries > 8) throw e;
+      await new Promise((ok) => setTimeout(ok, Math.min(30000, 1000 * 2 ** tries)));  // network blip: wait, then resume
+      st = await (await fetch(q())).json(); sent = st.received || 0;
+    }
   }
-  $("#uploadProgress").textContent = `Uploaded ${done} files.`;
-  run(["ingest"]);
+  onProgress(f.size);
+}
+async function uploadFiles(files) {
+  files = [...files].filter((f) => /\.(mp4|mov|m4v|mkv|avi|mxf|mts|m2ts|webm|3gp|wmv|mpg|mpeg)$/i.test(f.name));
+  if (!files.length) return banner("No video files in that selection");
+  if (uploading) return banner("An upload is already running");
+  uploading = true;
+  const pid = state.project.id, total = files.reduce((a, f) => a + f.size, 0), done = new Map();
+  const started = Date.now(); let failed = [];
+  const show = () => {
+    const sent = [...done.values()].reduce((a, b) => a + b, 0), secs = (Date.now() - started) / 1000;
+    const rate = sent / Math.max(secs, 1), left = rate ? (total - sent) / rate : 0;
+    $("#uploadProgress").innerHTML = `<div class="upl">Uploading ${files.length} files · ${gb(sent)} of ${gb(total)}${rate > 0 ? ` · ${gb(rate)}/s · ~${dur(left)} left` : ""}
+      <div class="bar"><div style="width:${(100 * sent) / total}%"></div></div>Keep this tab open. If the connection drops, drop the same files again to resume.</div>`;
+  };
+  window.onbeforeunload = () => "Uploads are still running";
+  const queue = [...files];
+  await Promise.all([0, 1, 2].map(async () => {
+    while (queue.length) {
+      const f = queue.shift();
+      try { await uploadOne(f, pid, (n) => { done.set(f, n); show(); }); }
+      catch (e) { failed.push(f.name); }
+    }
+  }));
+  window.onbeforeunload = null; uploading = false;
+  $("#uploadProgress").innerHTML = failed.length
+    ? `<div class="upl">Uploaded ${files.length - failed.length}. Failed: ${esc(failed.join(", "))} — drop them again to resume.</div>`
+    : `<div class="upl">Uploaded ${files.length} files.</div>`;
+  if (state.project && state.project.id === pid) run(["ingest"]);
 }
 $("#fileInput").onchange = (e) => uploadFiles(e.target.files);
 const drop = $("#drop");
@@ -244,7 +285,7 @@ async function loadEdits() {
   $("#s-edit").textContent = list.length ? `${list.length} version${list.length > 1 ? "s" : ""}` : "";
   if (!state.editId && list.length) state.editId = list[0].id;
   $("#editList").innerHTML = list.map((e) => `<div class="edit-item ${e.id === state.editId ? "on" : ""}" data-id="${e.id}">
-    <span>#${e.id} · ${new Date(e.created_at * 1000).toLocaleString()}<br><span class="muted">${esc(e.provider)} · ${esc(e.model)}</span></span>
+    <span>#${e.id} · ${new Date(e.created_at * 1000).toLocaleString()}<br><span class="muted">${e.created_by_name ? esc(e.created_by_name) + " · " : ""}${esc(e.provider)} · ${esc(e.model)}</span></span>
     <span class="badge ${e.status === "done" ? "broll" : e.status === "error" ? "err" : "run"}">${e.status.toUpperCase()}</span></div>`).join("") || `<div class="muted small">None yet.</div>`;
   $$(".edit-item").forEach((el) => (el.onclick = () => { state.editId = +el.dataset.id; loadEdits(); }));
   clearTimeout(editPoll);
@@ -292,7 +333,10 @@ $("#settingsBtn").onclick = async () => {
   for (const el of f.elements) {
     if (!el.name || !(el.name in s)) continue;
     if (el.type === "checkbox") el.checked = !!s[el.name]; else el.value = s[el.name];
+    el.disabled = !isAdmin();
   }
+  $("#saveSettings").hidden = !isAdmin(); $("#loadModels").hidden = !isAdmin();
+  if (!isAdmin()) $("#settingsNote").textContent = "Only an admin can change these settings.";
   $("#settings").showModal();
 };
 async function saveSettings() {
@@ -319,7 +363,73 @@ $("#loadModels").onclick = async () => {
   } catch (e) { $("#modelsMsg").textContent = " " + e.message; }
 };
 
+// ------------------------------------------------------------------ sign-in
+let setupMode = false;
+function showAuth(setup) {
+  clearInterval(state.poll); state.user = null; setupMode = setup;
+  $$(".page").forEach((p) => (p.hidden = true));
+  $$("#teamBtn, #settingsBtn, .menu-wrap").forEach((el) => (el.hidden = true));
+  $("#crumb").textContent = "";
+  $("#authPage").hidden = false;
+  $("#nameRow").hidden = !setup;
+  $("#authIntro").textContent = setup ? "Welcome! Create the first admin account for your studio." : "Sign in with the account your admin gave you.";
+  $("#authSubmit").textContent = setup ? "Create admin account" : "Sign in";
+  $('#authForm [name=password]').autocomplete = setup ? "new-password" : "current-password";
+}
+function signedIn(user) {
+  state.user = user;
+  $("#authPage").hidden = true;
+  $("#userBtn").textContent = user.name + " ▾";
+  $("#userEmail").textContent = `${user.email} · ${user.role}`;
+  $(".menu-wrap").hidden = false; $("#settingsBtn").hidden = false;
+  $("#teamBtn").hidden = !isAdmin();
+  route();
+}
+$("#authForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.target));
+  $("#authError").textContent = "";
+  try { const r = await api(setupMode ? "/auth/setup" : "/auth/login", { method: "POST", json: f }); e.target.reset(); signedIn(r.user); }
+  catch (err) { $("#authError").textContent = err.message; }
+};
+$("#userBtn").onclick = (e) => { e.stopPropagation(); $("#userMenu").hidden = !$("#userMenu").hidden; };
+document.addEventListener("click", (e) => { if (!e.target.closest(".menu-wrap")) $("#userMenu").hidden = true; });
+$("#logoutBtn").onclick = async () => { await api("/auth/logout", { method: "POST" }); location.hash = ""; showAuth(false); };
+$("#pwBtn").onclick = () => { $("#userMenu").hidden = true; $("#pwDialog").showModal(); };
+$("#pwForm").onsubmit = async (e) => {
+  e.preventDefault();
+  try { await api("/account/password", { method: "POST", json: Object.fromEntries(new FormData(e.target)) }); e.target.reset(); $("#pwDialog").close(); banner("Password changed. You've been signed out on your other devices."); }
+  catch (err) { banner(err.message); }
+};
+
+// ------------------------------------------------------------------ team (admins)
+const ago = (t) => { if (!t) return "never"; const m = (Date.now() / 1000 - t) / 60; return m < 10 ? "just now" : m < 120 ? `${Math.round(m)} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : new Date(t * 1000).toLocaleDateString(); };
+async function loadTeam() {
+  const users = await api("/users");
+  $("#userRows").innerHTML = users.map((u) => `<tr class="${u.active ? "" : "off"}" data-id="${u.id}">
+    <td>${esc(u.name)}${u.id === state.user.id ? ' <span class="muted">(you)</span>' : ""}</td><td>${esc(u.email)}</td>
+    <td><select data-f="role"><option value="editor" ${u.role === "editor" ? "selected" : ""}>Editor</option><option value="admin" ${u.role === "admin" ? "selected" : ""}>Admin</option></select></td>
+    <td class="muted">${ago(u.last_seen)}</td>
+    <td><button class="ghost tiny" data-a="reset">Reset password</button>
+        ${u.id === state.user.id ? "" : `<button class="ghost tiny" data-a="toggle">${u.active ? "Deactivate" : "Reactivate"}</button>`}</td></tr>`).join("");
+  $$("#userRows tr").forEach((tr) => {
+    const id = +tr.dataset.id, u = users.find((x) => x.id === id);
+    const patch = async (body) => { try { await api(`/users/${id}`, { method: "PATCH", json: body }); } catch (e) { banner(e.message); } loadTeam(); };
+    $("[data-f=role]", tr).onchange = (e) => patch({ role: e.target.value });
+    $("[data-a=reset]", tr).onclick = () => { const pw = prompt(`New temporary password for ${u.name} (10+ characters):`); if (pw) patch({ password: pw }); };
+    const t = $("[data-a=toggle]", tr); if (t) t.onclick = () => { if (!u.active || confirm(`Deactivate ${u.name}? They'll be signed out right away.`)) patch({ active: !u.active }); };
+  });
+}
+$("#teamBtn").onclick = async () => { await loadTeam(); $("#team").showModal(); };
+$("#addUser").onsubmit = async (e) => {
+  e.preventDefault();
+  try { await api("/users", { method: "POST", json: Object.fromEntries(new FormData(e.target)) }); e.target.reset(); loadTeam(); }
+  catch (err) { banner(err.message); }
+};
+
 (async () => {
   try { const h = await api("/health"); if (h.missing_tools.length) banner(`Install ${h.missing_tools.join(" and ")} — the studio needs it to read video. See the README.`); } catch {}
-  route();
+  const a = await api("/auth/me");
+  if (a.footage_root) { $("#folderLabel").textContent = `Folder on the footage drive (optional, inside ${a.footage_root})`; $("#folderInput").placeholder = "e.g. ClientName/ShootDay1 — or leave blank to upload"; }
+  if (a.user) signedIn(a.user); else showAuth(a.needs_setup);
 })();

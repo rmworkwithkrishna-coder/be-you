@@ -11,12 +11,33 @@
   <button class="brand" id="homeBtn" title="All projects"><span class="logo">▮▮</span> Paper Edit Studio</button>
   <div class="crumb" id="crumb"></div>
   <div class="spacer"></div>
-  <button class="ghost" id="settingsBtn">Settings</button>
+  <button class="ghost" id="teamBtn" hidden>Team</button>
+  <button class="ghost" id="settingsBtn" hidden>Settings</button>
+  <div class="menu-wrap" hidden>
+    <button class="ghost" id="userBtn"></button>
+    <div class="menu" id="userMenu" hidden>
+      <div class="small muted" id="userEmail"></div>
+      <button class="ghost" id="pwBtn">Change password</button>
+      <button class="ghost" id="logoutBtn">Sign out</button>
+    </div>
+  </div>
 </header>
+
+<main id="authPage" class="auth" hidden>
+  <form class="card auth-card" id="authForm">
+    <h1><span class="logo">▮▮</span> Paper Edit Studio</h1>
+    <p class="muted" id="authIntro">Sign in with the account your admin gave you.</p>
+    <label id="nameRow" hidden>Your name<input name="name" autocomplete="name"></label>
+    <label>Email<input name="email" type="email" autocomplete="username" required></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" required minlength="10"></label>
+    <div class="auth-error" id="authError"></div>
+    <button class="primary wide" type="submit" id="authSubmit">Sign in</button>
+  </form>
+</main>
 
 <div id="banner" class="banner" hidden></div>
 
-<main id="home" class="page">
+<main id="home" class="page" hidden>
   <section class="hero">
     <h1>From raw dump to paper edit</h1>
     <p>Point the studio at a folder of footage. It transcribes every clip, sorts A-roll from B-roll,
@@ -26,8 +47,8 @@
     <h2>New project</h2>
     <form id="newProject">
       <label>Project name<input name="name" placeholder="e.g. Client launch film" required></label>
-      <label>Footage folder on this computer
-        <input name="source_dir" placeholder="/Users/you/Footage/ShootDay1  (leave blank to upload files instead)">
+      <label><span id="folderLabel">Footage folder on the studio computer (optional)</span>
+        <input name="source_dir" id="folderInput" placeholder="Leave blank to upload files from your computer">
       </label>
       <button class="primary" type="submit">Create project</button>
     </form>
@@ -120,10 +141,35 @@
   </div>
 </div>
 
+<dialog id="team">
+  <h2>Team</h2>
+  <p class="small muted">Everyone here can see and work on every project. Admins also manage the team and the API keys.</p>
+  <table class="users"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Last active</th><th></th></tr></thead><tbody id="userRows"></tbody></table>
+  <h3>Add a teammate</h3>
+  <form id="addUser" class="add-user">
+    <input name="name" placeholder="Name" required>
+    <input name="email" type="email" placeholder="Email" required>
+    <select name="role"><option value="editor">Editor</option><option value="admin">Admin</option></select>
+    <input name="password" placeholder="Temporary password (10+ chars)" required minlength="10">
+    <button class="primary">Add</button>
+  </form>
+  <p class="small muted">Send them the studio's address with their email and temporary password. They can change it under their name, top right.</p>
+  <div class="row end"><button class="ghost" onclick="this.closest('dialog').close()">Close</button></div>
+</dialog>
+
+<dialog id="pwDialog">
+  <form id="pwForm">
+    <h2>Change password</h2>
+    <label>Current password<input type="password" name="current" required autocomplete="current-password"></label>
+    <label>New password<input type="password" name="new" required minlength="10" autocomplete="new-password"></label>
+    <div class="row end"><button type="button" class="ghost" onclick="this.closest('dialog').close()">Cancel</button><button class="primary">Save</button></div>
+  </form>
+</dialog>
+
 <dialog id="settings">
   <form method="dialog" id="settingsForm">
     <h2>Settings</h2>
-    <p class="small muted">Keys stay on this computer in <code>data/settings.json</code>.</p>
+    <p class="small muted" id="settingsNote">Keys are stored on the studio server in <code>data/settings.json</code> and never sent to teammates' browsers.</p>
     <fieldset>
       <legend>API keys</legend>
       <label>Gemini <input name="gemini_api_key" autocomplete="off" placeholder="aistudio.google.com/apikey"></label>

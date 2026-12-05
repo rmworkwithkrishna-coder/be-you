@@ -11,7 +11,10 @@ script, ChatGPT and a pile of documents:
 | **4 · Paper edit** | Paste the script (and a brief). The model matches every beat to A-roll soundbites (with in/out points from the transcript) and B-roll moments, and lists coverage gaps. | ChatGPT + copy-pasting documents |
 | **Export** | Markdown, CSV (opens in Sheets/Excel), and **EDL** files you import into Premiere Pro or DaVinci Resolve to get a rough assembly on the timeline. Also the classic *A-roll transcripts* and *B-roll log* documents. | Building the timeline by hand |
 
-Everything runs on **your own computer**. Raw footage never leaves it. Only small derived files are sent out:
+**For a team:** every person signs in with their own account. Admins manage teammates and the API keys;
+editors do everything else. To put it online at an address like `studio.yourcompany.com`, see **[DEPLOY.md](DEPLOY.md)**.
+
+Everything runs on **your own computer or server**. Raw footage never leaves it. Only small derived files are sent out:
 a 16 kHz mono audio track (~0.4 MB per minute) to the transcription service, and a 480p proxy (a few MB per minute)
 to Gemini. Multi-GB camera files don't have to be uploaded anywhere.
 
@@ -51,7 +54,8 @@ pip install -r requirements.txt
 python run.py
 ```
 
-It opens **http://localhost:8765**. Open **Settings**, paste your API keys, then create a project.
+It opens **http://localhost:8765**. The first time, you create the admin account. Then open **Settings**,
+paste your API keys, add teammates under **Team**, and create a project.
 
 To try it without any keys, set every provider in Settings to **Mock**. You get fake transcripts and
 descriptions, but the whole flow, the exports and the EDLs all work.
@@ -106,13 +110,13 @@ Source timecodes use the camera's embedded timecode when the file has one, so re
   work. Tick *Retry clips that failed* to give failed clips another go.
 - Speed: raise *Clips at once* in Settings (transcription: 6–16, Gemini: 4–8) if your API tier allows it.
   Rate-limit errors are retried automatically.
-- Reach it from another machine on your network: `python run.py --host 0.0.0.0`. There's no login, so only
-  do this on a network you trust.
+- Reach it from other machines on your network: `python run.py --host 0.0.0.0` (everyone still signs in).
+  For access over the internet, use the HTTPS setup in DEPLOY.md.
 
 ## Where things live
 
 - `data/settings.json`: your keys and settings (never commit this; it's git-ignored)
-- `data/studio.db`: projects, transcripts, logs and paper edits (SQLite)
+- `data/studio.db`: accounts, projects, transcripts, logs and paper edits (SQLite)
 - `data/projects/<id>/`: thumbnails and browser uploads. Temporary audio and proxies are deleted after use.
 - Deleting a project deletes only this data, **never** your footage folder.
 
@@ -121,6 +125,7 @@ Source timecodes use the camera's embedded timecode when the file has one, so re
 ```
 run.py                  start the server
 studio/server.py        HTTP API + serves the dashboard
+studio/auth.py          accounts, passwords, sessions, roles
 studio/pipeline.py      background jobs: ingest → transcribe & sort → analyse; paper-edit generation
 studio/media.py         ffmpeg/ffprobe: probe, thumbnails, audio extraction, proxies
 studio/transcribe.py    Deepgram / AssemblyAI / OpenAI Whisper / local Whisper / mock
@@ -138,4 +143,5 @@ Run the tests with `python tests/test_pipeline.py`.
 - Face/speaker naming across clips ("Founder", "Customer 2")
 - Semantic search across the library ("someone laughing outdoors")
 - Selects reel: auto-pick the best moments per topic
-- Hosted, multi-user version with cloud storage (S3/Drive) for team workflows
+- Import footage straight from Google Drive / Dropbox links
+- Comments and approvals on paper edits

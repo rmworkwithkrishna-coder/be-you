@@ -1,0 +1,5 @@
+data/
+footage/
+.env
+__pycache__/
+tests/

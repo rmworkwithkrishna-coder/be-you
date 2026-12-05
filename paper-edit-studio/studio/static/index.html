@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper Edit Studio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="brand" id="homeBtn" title="All projects"><span class="logo">▮▮</span> Paper Edit Studio</button>
+  <div class="crumb" id="crumb"></div>
+  <div class="spacer"></div>
+  <button class="ghost" id="settingsBtn">Settings</button>
+</header>
+
+<div id="banner" class="banner" hidden></div>
+
+<main id="home" class="page">
+  <section class="hero">
+    <h1>From raw dump to paper edit</h1>
+    <p>Point the studio at a folder of footage. It transcribes every clip, sorts A-roll from B-roll,
+      watches the B-roll, and matches it all to your script.</p>
+  </section>
+  <section class="card new-project">
+    <h2>New project</h2>
+    <form id="newProject">
+      <label>Project name<input name="name" placeholder="e.g. Client launch film" required></label>
+      <label>Footage folder on this computer
+        <input name="source_dir" placeholder="/Users/you/Footage/ShootDay1  (leave blank to upload files instead)">
+      </label>
+      <button class="primary" type="submit">Create project</button>
+    </form>
+  </section>
+  <section>
+    <h2 class="section-title">Projects</h2>
+    <div id="projectList" class="project-list"></div>
+  </section>
+</main>
+
+<main id="project" class="page" hidden>
+  <aside class="pipeline">
+    <div class="step" data-step="ingest">
+      <div class="step-head"><span class="num">1</span><div><b>Footage</b><small id="s-ingest"></small></div></div>
+      <div class="source" id="sourceDir"></div>
+      <div class="drop" id="drop">Drop video files here or <label class="link">browse<input type="file" id="fileInput" multiple accept="video/*,.mxf,.mts" hidden></label></div>
+      <div id="uploadProgress" class="small muted"></div>
+      <button data-run="ingest">Scan folder</button>
+    </div>
+    <div class="step" data-step="transcribe">
+      <div class="step-head"><span class="num">2</span><div><b>Transcribe &amp; sort</b><small id="s-transcribe"></small></div></div>
+      <p class="small muted">Speech-to-text on every clip. Clips with real speech become A-roll, the rest B-roll.</p>
+      <button data-run="transcribe">Transcribe</button>
+    </div>
+    <div class="step" data-step="analyze">
+      <div class="step-head"><span class="num">3</span><div><b>Analyse footage</b><small id="s-analyze"></small></div></div>
+      <p class="small muted">The vision model watches each B-roll clip and logs shots, actions, moments and quality.</p>
+      <button data-run="analyze">Analyse</button>
+    </div>
+    <div class="step" data-step="edit">
+      <div class="step-head"><span class="num">4</span><div><b>Paper edit</b><small id="s-edit"></small></div></div>
+      <p class="small muted">Paste your script, then generate.</p>
+      <button id="toEdit">Open script</button>
+    </div>
+    <button class="primary wide" id="runAll">Run steps 1–3</button>
+    <label class="check small"><input type="checkbox" id="retryErrors"> Retry clips that failed</label>
+    <div class="job" id="job" hidden>
+      <div class="job-top"><b id="jobStage"></b><button class="ghost tiny" id="stopBtn">Stop</button></div>
+      <div class="bar"><div id="jobBar"></div></div>
+      <div class="small" id="jobMsg"></div>
+      <details><summary class="small muted">Log</summary><pre id="jobLog"></pre></details>
+    </div>
+  </aside>
+
+  <section class="main">
+    <nav class="tabs">
+      <button class="tab active" data-tab="library">Library</button>
+      <button class="tab" data-tab="edit">Script &amp; paper edit</button>
+      <div class="spacer"></div>
+      <a class="ghost tiny" id="dlA" download>A-roll transcripts ↓</a>
+      <a class="ghost tiny" id="dlB" download>B-roll log ↓</a>
+    </nav>
+
+    <div id="tab-library" class="tab-body">
+      <div class="filters">
+        <div class="seg" id="kindFilter">
+          <button data-kind="all" class="on">All <span id="c-all"></span></button>
+          <button data-kind="aroll">A-roll <span id="c-aroll"></span></button>
+          <button data-kind="broll">B-roll <span id="c-broll"></span></button>
+          <button data-kind="error">Errors <span id="c-error"></span></button>
+        </div>
+        <input type="search" id="search" placeholder="Search transcripts, descriptions, tags, file names…">
+      </div>
+      <div id="grid" class="grid"></div>
+      <div id="emptyLib" class="empty" hidden>No clips yet. Add footage in step 1, then press <b>Scan folder</b>.</div>
+    </div>
+
+    <div id="tab-edit" class="tab-body" hidden>
+      <div class="edit-layout">
+        <div class="script-col">
+          <label>Script<textarea id="script" rows="16" placeholder="Paste the script. Mark lines meant to be spoken on camera if you like, e.g.
+[INTERVIEW] Founder explains why they started
+[VO] The city wakes up before sunrise…"></textarea></label>
+          <label>Brief <span class="muted small">(optional: tone, length, audience, must-use shots)</span>
+            <textarea id="brief" rows="4" placeholder="90-second brand film for Instagram, warm and energetic. Open on the sunrise drone shot."></textarea></label>
+          <div class="row"><button class="primary" id="genEdit">Generate paper edit</button><span class="small muted" id="editModel"></span></div>
+          <h3>Versions</h3>
+          <div id="editList" class="edit-list"></div>
+        </div>
+        <div class="result-col" id="editResult"><div class="empty">Generate a paper edit to see it here.</div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="drawer" id="drawer" hidden>
+  <div class="drawer-panel">
+    <button class="close" id="drawerClose">×</button>
+    <div id="drawerBody"></div>
+  </div>
+</div>
+
+<dialog id="settings">
+  <form method="dialog" id="settingsForm">
+    <h2>Settings</h2>
+    <p class="small muted">Keys stay on this computer in <code>data/settings.json</code>.</p>
+    <fieldset>
+      <legend>API keys</legend>
+      <label>Gemini <input name="gemini_api_key" autocomplete="off" placeholder="aistudio.google.com/apikey"></label>
+      <label>Deepgram <input name="deepgram_api_key" autocomplete="off"></label>
+      <label>AssemblyAI <input name="assemblyai_api_key" autocomplete="off"></label>
+      <label>OpenAI <input name="openai_api_key" autocomplete="off"></label>
+      <label>Anthropic <input name="anthropic_api_key" autocomplete="off"></label>
+    </fieldset>
+    <fieldset>
+      <legend>Step 2 · Transcription</legend>
+      <label>Provider <select name="transcribe_provider">
+        <option value="deepgram">Deepgram Nova-3 (fast, cheap)</option>
+        <option value="assemblyai">AssemblyAI Universal</option>
+        <option value="openai">OpenAI Whisper</option>
+        <option value="local">Local Whisper (free, slower)</option>
+        <option value="mock">Mock (no key, for testing)</option>
+      </select></label>
+      <label>Language <input name="transcribe_language" placeholder="blank = auto-detect · en · hi · multi"></label>
+      <div class="two">
+        <label>A-roll needs at least … words<input type="number" name="aroll_min_words" min="1"></label>
+        <label>… and speech for this share of the clip<input type="number" step="0.05" min="0" max="1" name="aroll_min_speech_ratio"></label>
+      </div>
+      <label>Clips at once<input type="number" name="concurrency_transcribe" min="1" max="32"></label>
+    </fieldset>
+    <fieldset>
+      <legend>Step 3 · Footage analysis</legend>
+      <label>Provider <select name="vision_provider"><option value="gemini">Gemini</option><option value="mock">Mock</option></select></label>
+      <label>Model <input name="vision_model" list="geminiModels" placeholder="a Flash model is plenty"></label>
+      <button type="button" class="ghost tiny" id="loadModels">List the Gemini models my key can use</button><span class="small muted" id="modelsMsg"></span>
+      <datalist id="geminiModels"></datalist>
+      <div class="two">
+        <label>Clips at once<input type="number" name="concurrency_vision" min="1" max="16"></label>
+        <label>Proxy height (px)<input type="number" name="proxy_height" min="144" max="1080"></label>
+      </div>
+      <label class="check"><input type="checkbox" name="analyze_aroll"> Also analyse A-roll visuals</label>
+    </fieldset>
+    <fieldset>
+      <legend>Step 4 · Paper edit</legend>
+      <label>Provider <select name="edit_provider">
+        <option value="gemini">Gemini</option><option value="anthropic">Claude (Anthropic)</option>
+        <option value="openai">OpenAI</option><option value="mock">Mock</option></select></label>
+      <label>Model <input name="edit_model" list="geminiModels" placeholder="a Pro model · claude-opus-5-5 · an OpenAI model"></label>
+    </fieldset>
+    <div class="row end"><button value="cancel" class="ghost">Cancel</button><button class="primary" id="saveSettings" value="save">Save</button></div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
